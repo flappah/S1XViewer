@@ -21,6 +21,7 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -56,9 +57,6 @@ namespace S1XViewer
             {
                 _providedAtStartUpFileName = args[1];
             }
-
-            var splashScreen = new SplashScreen(@"images\S1XViewer_SplashScreen.png");
-            splashScreen.Show(false, true);
 
             _container = AutofacInitializer.Initialize();
             var stateStorage = _container.Resolve<IStateStorage>();
@@ -148,7 +146,7 @@ namespace S1XViewer
 
                     string basemap = optionsStorage.Retrieve("comboBoxBasemap");
                     BasemapStyle basemapStyle;
-                    if (string.IsNullOrEmpty(basemap) == true)
+                    if (string.IsNullOrEmpty(basemap))
                     {
                         basemapStyle = BasemapStyle.ArcGISTopographic;
                     }
@@ -165,7 +163,6 @@ namespace S1XViewer
                 });
             });
 
-            splashScreen.Close(TimeSpan.FromSeconds(2));
             _ = CheckGitHubNewVersion();           
         }        
 
@@ -173,7 +170,7 @@ namespace S1XViewer
         /// 
         /// </summary>
         /// <returns></returns>
-        private async System.Threading.Tasks.Task CheckGitHubNewVersion()
+        private static async System.Threading.Tasks.Task CheckGitHubNewVersion()
         {
             var client = new GitHubClient(new ProductHeaderValue("S1XViewer"));
             IReadOnlyList<Release> releases = await client.Repository.Release.GetAll("flappah", "S1XViewer");
@@ -222,7 +219,7 @@ namespace S1XViewer
                 _featureToolWindow = null;
             }
 
-            if (_disposing == false)
+            if (!_disposing)
             {
                 var featureRendererFactory = _container.Resolve<IFeatureRendererManager>();
                 featureRendererFactory.Clear();
@@ -242,12 +239,14 @@ namespace S1XViewer
         /// <param name="e"></param>
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            if (String.IsNullOrEmpty(_providedAtStartUpFileName) == false)
+            if (!String.IsNullOrEmpty(_providedAtStartUpFileName))
             {
                 var newCurrentPath = _providedAtStartUpFileName.Substring(0, _providedAtStartUpFileName.LastIndexOf(@"\"));
-                Directory.SetCurrentDirectory(newCurrentPath);
-
-                OpenFile(_providedAtStartUpFileName);
+                if (File.Exists(newCurrentPath))
+                {
+                    Directory.SetCurrentDirectory(newCurrentPath);
+                    OpenFile(_providedAtStartUpFileName);
+                }
             }
         }
 
@@ -388,73 +387,80 @@ namespace S1XViewer
                 Filter = "HDF5 files (*.h5;*.hdf5)|*.h5;*.hdf5|ENC files (*.000)|*.031"
             };
 
-            if (openFileDialog.ShowDialog() == true)
+            try 
             {
-                _syncContext?.Post(new SendOrPostCallback(o =>
+                if (openFileDialog.ShowDialog() == true)
                 {
-                    buttonForward.IsEnabled = false;
-                    buttonForward.Tag = "";
-                    buttonBackward.IsEnabled = false;
-                    buttonBackward.Tag = "";
-                    textBoxTimeValue.Text = string.Empty;
-                    textBoxTimeValue.Tag = "";
-                    comboboxColorSchemes.IsEnabled = false;
-                }), null);
-
-                var currentFolder = openFileDialog.FileName.Substring(0, openFileDialog.FileName.LastIndexOf(@"\"));
-                if (String.IsNullOrEmpty(currentFolder) == false)
-                {
-                    Directory.SetCurrentDirectory(currentFolder);
-                }
-
-                var selectedFilename = openFileDialog.FileName;
-                _resetViewpoint = true;
-
-                if (selectedFilename.ToUpper().Contains(".H5") || selectedFilename.ToUpper().Contains(".HDF5"))
-                {
-                    // filename contains the IHO product standard. First 3 chars indicate the standard to use!
-                    string productStandard;
-                    if (selectedFilename.Contains(@"\"))
+                    _syncContext?.Post(new SendOrPostCallback(o =>
                     {
-                        var fileName = selectedFilename.LastPart(@"\");
-                        if (fileName.Substring(0, 1) == "S")
+                        buttonForward.IsEnabled = false;
+                        buttonForward.Tag = "";
+                        buttonBackward.IsEnabled = false;
+                        buttonBackward.Tag = "";
+                        textBoxTimeValue.Text = string.Empty;
+                        textBoxTimeValue.Tag = "";
+                        comboboxColorSchemes.IsEnabled = false;
+                    }), null);
+
+                    var currentFolder = openFileDialog.FileName.Substring(0, openFileDialog.FileName.LastIndexOf(@"\"));
+                    if (!String.IsNullOrEmpty(currentFolder) && Directory.Exists(currentFolder))
+                    {
+                        Directory.SetCurrentDirectory(currentFolder);
+                    }
+
+                    var selectedFilename = openFileDialog.FileName;
+                    _resetViewpoint = true;
+
+                    if (selectedFilename.ToUpper().Contains(".H5") || selectedFilename.ToUpper().Contains(".HDF5"))
+                    {
+                        // filename contains the IHO product standard. First 3 chars indicate the standard to use!
+                        string productStandard;
+                        if (selectedFilename.Contains(@"\"))
                         {
-                            productStandard = fileName.Substring(1, 3);
+                            var fileName = selectedFilename.LastPart(@"\");
+                            if (fileName.Substring(0, 1) == "S")
+                            {
+                                productStandard = fileName.Substring(1, 3);
+                            }
+                            else
+                            {
+                                productStandard = fileName.Substring(0, 3);
+                            }
                         }
                         else
                         {
-                            productStandard = fileName.Substring(0, 3);
+                            productStandard = selectedFilename.Substring(0, 3);
                         }
+
+                        if (!productStandard.IsNumeric())
+                        {
+                            // if no standard could be determined, ask the user
+                            var selectStandardForm = new SelectStandardWindow();
+                            selectStandardForm.Owner = System.Windows.Application.Current.MainWindow;
+                            selectStandardForm.ShowDialog();
+                            productStandard = selectStandardForm.SelectedStandard;
+                        }
+                        else
+                        {
+                            productStandard = $"S{productStandard}";
+                        }
+
+                        _ = LoadHDF5File(productStandard, selectedFilename, null, false);
                     }
-                    else
+                    else if (selectedFilename.Contains(".031"))
                     {
-                        productStandard = selectedFilename.Substring(0, 3);
+                        _ = LoadENCFile(selectedFilename);
                     }
 
-                    if (productStandard.IsNumeric() == false)
+                    _syncContext?.Post(new SendOrPostCallback(o =>
                     {
-                        // if no standard could be determined, ask the user
-                        var selectStandardForm = new SelectStandardWindow();
-                        selectStandardForm.Owner = System.Windows.Application.Current.MainWindow;
-                        selectStandardForm.ShowDialog();
-                        productStandard = selectStandardForm.SelectedStandard;
-                    }
-                    else
-                    {
-                        productStandard = $"S{productStandard}";
-                    }
-
-                    _ = LoadHDF5File(productStandard, selectedFilename, null, false);
+                        buttonRefresh.Tag = selectedFilename;
+                    }), null);
                 }
-                else if (selectedFilename.Contains(".031"))
-                {
-                    _ = LoadENCFile(selectedFilename);
-                }
-
-                _syncContext?.Post(new SendOrPostCallback(o =>
-                {
-                    buttonRefresh.Tag = selectedFilename;
-                }), null);
+            }
+            catch(Exception ex)
+            {
+                MessageBox.Show($"Error opening file: {ex.Message} | {ex.StackTrace}", ex.Source, MessageBoxButton.OK);
             }
         }
 
@@ -550,27 +556,34 @@ namespace S1XViewer
                 Filter = "All files (*.*)|*.*|XML/GML files (*.xml;*.gml)|*.xml;*.gml|HDF5 files (*.h5;*.hdf5)|*.h5;*.hdf5|ENC files (*.000)|*.031"
             };
 
-            if (openFileDialog.ShowDialog() == true)
+            try
             {
-                _syncContext?.Post(new SendOrPostCallback(o =>
+                if (openFileDialog.ShowDialog() == true)
                 {
-                    buttonForward.IsEnabled = false;
-                    buttonForward.Tag = "";
-                    buttonBackward.IsEnabled = false;
-                    buttonBackward.Tag = "";
-                    textBoxTimeValue.Text = string.Empty;
-                    textBoxTimeValue.Tag = "";
-                    comboboxColorSchemes.IsEnabled = false;
-                }), null);
+                    _syncContext?.Post(new SendOrPostCallback(o =>
+                    {
+                        buttonForward.IsEnabled = false;
+                        buttonForward.Tag = "";
+                        buttonBackward.IsEnabled = false;
+                        buttonBackward.Tag = "";
+                        textBoxTimeValue.Text = string.Empty;
+                        textBoxTimeValue.Tag = "";
+                        comboboxColorSchemes.IsEnabled = false;
+                    }), null);
 
-                var currentFolder = openFileDialog.FileName.Substring(0, openFileDialog.FileName.LastIndexOf(@"\"));
-                if (String.IsNullOrEmpty(currentFolder) == false)
-                {
-                    Directory.SetCurrentDirectory(currentFolder);
+                    var currentFolder = openFileDialog.FileName.Substring(0, openFileDialog.FileName.LastIndexOf(@"\"));
+                    if (!String.IsNullOrEmpty(currentFolder) && Directory.Exists(currentFolder))
+                    {
+                        Directory.SetCurrentDirectory(currentFolder);
+                    }
+
+                    OpenFile(openFileDialog.FileName);
                 }
-
-                OpenFile(openFileDialog.FileName);
             }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error opening file: {ex.Message} | {ex.StackTrace}", ex.Source, MessageBoxButton.OK);
+            }   
         }
 
         /// <summary>
