@@ -97,7 +97,7 @@ namespace S1XViewer.Model
         /// <exception cref="NotImplementedException"></exception>
         public IDataParser GetDataParser(short dataCodingFormat, string version = "")
         {
-            if (DataParsers == null || DataParsers.Count() == 0)
+            if (!DataParsers.Any())
             {
                 throw new Exception("No Dataparsers!");
             }

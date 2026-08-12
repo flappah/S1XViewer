@@ -10,7 +10,7 @@ using Microsoft.Win32;
 using Octokit;
 using S1XViewer.Base;
 using S1XViewer.HDF.Interfaces;
-using S1XViewer.Model.Interfaces;
+using S1XViewer.Model.Interfaces; 
 using S1XViewer.Storage.Interfaces;
 using S1XViewer.Types;
 using S1XViewer.Types.Interfaces;
@@ -21,7 +21,6 @@ using System.Data;
 using System.Globalization;
 using System.IO;
 using System.Linq;
-using System.Linq.Expressions;
 using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
@@ -39,7 +38,7 @@ namespace S1XViewer
     public partial class MainWindow : Window
     {
         private readonly Autofac.IContainer _container;
-        private List<IS1xxDataPackage> _dataPackages = new List<IS1xxDataPackage>();
+        private List<IS1xxDataPackage> _dataPackages = new();
         private SynchronizationContext? _syncContext;
         private bool _resetViewpoint = true;
         private bool _disposing = false;
@@ -60,10 +59,11 @@ namespace S1XViewer
 
             _container = AutofacInitializer.Initialize();
             var stateStorage = _container.Resolve<IStateStorage>();
-            if (stateStorage != null)
+            if (stateStorage != null) 
             {
+                var usCulture = new CultureInfo("en-US");
                 var leftString = stateStorage.Retrieve("WindowPositionLeft");
-                if (double.TryParse(leftString, System.Globalization.NumberStyles.Float, new CultureInfo("en-US"), out double left))
+                if (double.TryParse(leftString, System.Globalization.NumberStyles.Float, usCulture , out double left))
                 {
                     if (left < System.Windows.SystemParameters.VirtualScreenLeft)
                     {
@@ -74,24 +74,24 @@ namespace S1XViewer
                 }
 
                 var topString = stateStorage.Retrieve("WindowPositionTop");
-                if (double.TryParse(topString, System.Globalization.NumberStyles.Float, new CultureInfo("en-US"), out double top))
+                if (double.TryParse(topString, System.Globalization.NumberStyles.Float, usCulture, out double top))
                 {
                     if (top < System.Windows.SystemParameters.VirtualScreenTop)
                     {
                         top = System.Windows.SystemParameters.VirtualScreenTop;
-                    }
+                    } 
 
                     this.Top = top;
                 }
 
                 var widthString = stateStorage.Retrieve("WindowWidth");
-                if (double.TryParse(widthString, System.Globalization.NumberStyles.Float, new CultureInfo("en-US"), out double width))
+                if (double.TryParse(widthString, System.Globalization.NumberStyles.Float, usCulture, out double width))
                 {
                     this.Width = width;
                 }
 
                 var heightString = stateStorage.Retrieve("WindowHeight");
-                if (double.TryParse(heightString, System.Globalization.NumberStyles.Float, new CultureInfo("en-US"), out double height))
+                if (double.TryParse(heightString, System.Globalization.NumberStyles.Float, usCulture, out double height))
                 {
                     this.Height = height;
                 }
@@ -508,7 +508,7 @@ namespace S1XViewer
                     productStandard = selectedFilename.Substring(0, 3);
                 }
 
-                if (productStandard.IsNumeric() == false)
+                if (!productStandard.IsNumeric())
                 {
                     // if no standard could be determined, ask the user
                     var selectStandardForm = new SelectStandardWindow();
@@ -1390,8 +1390,8 @@ namespace S1XViewer
                 short dataCodingFormat = productSupport.GetDataCodingFormat(fileName);
                 if (String.IsNullOrEmpty(version))
                 {
-                    var productVersion = productSupport.GetProductVersion(fileName);                    
-                    if (String.IsNullOrEmpty(productVersion) == false && productVersion.Equals("1.0") == false)
+                    var productVersion = productSupport.GetProductVersion(fileName).Replace(",", ".");
+                    if (!String.IsNullOrEmpty(productVersion) && !productVersion.Equals("1.0"))
                     {
                         version = productVersion.Replace(".", "");
                     }
