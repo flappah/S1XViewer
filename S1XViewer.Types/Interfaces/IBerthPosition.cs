@@ -14,5 +14,9 @@ namespace S1XViewer.Types.Interfaces
         string[] MetreMarkNumber { get; set; }
         string RampNumber { get; set; }
 
+        // v2.0 attributes
+        string LocationMaritimeResourceName { get; set; }
+        string GlobalLocationNumber { get; set; }
+        string InteroperabilityIdentifier { get; set; }
     }
 }

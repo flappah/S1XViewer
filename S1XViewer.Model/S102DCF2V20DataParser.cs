@@ -231,7 +231,7 @@ namespace S1XViewer.Model
                     {
                         if (float.TryParse(featureMetainfoElementValue.fillValue, NumberStyles.Float, new CultureInfo("en-US"), out float uncertaintyValue))
                         {
-                            nillValueUncertainty += uncertaintyValue;
+                            nillValueUncertainty = uncertaintyValue;
                         }
                     }
                 }

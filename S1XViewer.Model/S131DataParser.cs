@@ -37,9 +37,28 @@ namespace S1XViewer.Model
             var metaFeatures = new List<IMetaFeature>();
             var informationFeatures = new List<IInformationFeature>();
 
-            if (memberNodes != null)
+            if (memberNodes != null && memberNodes.Count > 0 && memberNodes[0].OwnerDocument != null && memberNodes[0].OwnerDocument.DocumentElement != null)
             {
                 _geometryBuilderFactory.InvertLonLat = invertLonLat;
+
+                var nsMgr = new XmlNamespaceManager(memberNodes[0].OwnerDocument?.NameTable);
+                if (memberNodes[0] != null)
+                {
+                    foreach (XmlAttribute attr in memberNodes[0].OwnerDocument.DocumentElement.Attributes)
+                    {
+                        if (attr.Name == "xmlns")
+                        {
+                            // default namespace - only useful if you also use it explicitly in XPath
+                            nsMgr.AddNamespace("", attr.Value); // note: XPath 1.0 can't use "" prefix directly in SelectNodes queries reliably
+                        }
+                        else if (attr.Name.StartsWith("xmlns:"))
+                        {
+                            var prefix = attr.LocalName; // e.g. "S122" instead of "xmlns:S122"
+                            nsMgr.AddNamespace(prefix, attr.Value);
+                        }
+                    }
+                }
+
                 short i = 0;
                 int max = 0;
                 foreach (XmlNode memberNode in memberNodes)
@@ -60,6 +79,11 @@ namespace S1XViewer.Model
                             if (feature is IGeoFeature geoFeature && featureNode.HasChildNodes)
                             {
                                 var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
+                                if (geometryOfMemberNode == null)
+                                {
+                                    geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
+                                }
+
                                 if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                                 {
                                     geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
@@ -72,6 +96,11 @@ namespace S1XViewer.Model
                                 if (feature is IMetaFeature metaFeature && featureNode.HasChildNodes)
                                 {
                                     var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
+                                    if (geometryOfMemberNode == null)
+                                    {
+                                        geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
+                                    }
+
                                     if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                                     {
                                         metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
@@ -126,12 +155,12 @@ namespace S1XViewer.Model
 
             // retrieve boundingbox
             var boundingBoxNodes = xmlDocument.GetElementsByTagName("gml:boundedBy");
-            if (boundingBoxNodes != null && boundingBoxNodes.Count > 0)
+            if (boundingBoxNodes != null && boundingBoxNodes.Count > 0 && boundingBoxNodes[0].HasChildNodes)
             {
-                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0], nsmgr);
+                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0].FirstChild, nsmgr);
                 invertLonLat = _geometryBuilderFactory.InvertLonLat;
             }
-            
+
             // retrieve members
             var geoFeatures = new List<IGeoFeature>();
             var metaFeatures = new List<IMetaFeature>();
@@ -139,10 +168,10 @@ namespace S1XViewer.Model
 
             await Task.Run(() =>
             {
-                XmlNodeList? memberNodes = xmlDocument.DocumentElement.SelectNodes("S131:members", nsmgr);
+                XmlNodeList? memberNodes = xmlDocument.DocumentElement.SelectNodes("member", nsmgr);
                 (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);
 
-                if (invertLonLat == false && IsAnyPositionInverted(geoFeatures, metaFeatures))
+                if (!invertLonLat && IsAnyPositionInverted(geoFeatures, metaFeatures))
                 {
                     invertLonLat = true;
                     (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);

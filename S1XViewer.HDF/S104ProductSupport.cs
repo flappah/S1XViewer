@@ -247,5 +247,27 @@ namespace S1XViewer.HDF
 
             return (DateTime.MinValue, DateTime.MinValue);
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        public override string GetFirstTimeStamp(string fileName)
+        {
+            using (var file = H5File.OpenRead(fileName))
+            {
+                try
+                {
+                    var group = file.Group("/WaterLevel/WaterLevel.01/Group_001");
+                    var timePoint = group.Attribute("timePoint");
+                    return timePoint.ReadString()[0];
+                }
+                catch (Exception)
+                {
+                    return DateTime.MinValue.ToString();
+                }
+            }
+        }
     }
 }

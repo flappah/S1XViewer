@@ -62,6 +62,11 @@ namespace S1XViewer.HDF.Interfaces
         /// <returns></returns>
         short GetTypeOfHorizontalCRS(string fileName);
 
-
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        string GetFirstTimeStamp(string fileName);
     }
 }

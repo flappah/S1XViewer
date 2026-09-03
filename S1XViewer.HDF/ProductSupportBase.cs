@@ -1,4 +1,5 @@
 ﻿using HDF5CSharp.DataTypes;
+using PureHDF;
 using S1XViewer.HDF.Interfaces;
 
 namespace S1XViewer.HDF
@@ -95,5 +96,6 @@ namespace S1XViewer.HDF
         /// <param name="fileName"></param>
         /// <returns></returns>
         public abstract string GetProductVersion(string fileName);
+        public abstract string GetFirstTimeStamp(string fileName);
     }
 }

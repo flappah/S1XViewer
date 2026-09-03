@@ -116,11 +116,12 @@ namespace S1XViewer.Model
 
             // retrieve boundingbox
             var boundingBoxNodes = xmlDocument.GetElementsByTagName("gml:boundedBy");
-            if (boundingBoxNodes != null && boundingBoxNodes.Count > 0)
+            if (boundingBoxNodes != null && boundingBoxNodes.Count > 0 && boundingBoxNodes[0].HasChildNodes)
             {
-                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0], nsmgr);
+                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0].FirstChild, nsmgr);
+                invertLonLat = _geometryBuilderFactory.InvertLonLat;
             }
-                       
+
             // retrieve members
             var geoFeatures = new List<IGeoFeature>();
             var metaFeatures = new List<IMetaFeature>();
@@ -131,7 +132,7 @@ namespace S1XViewer.Model
                 XmlNodeList? memberNodes = xmlDocument.DocumentElement.ChildNodes;
                 (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);
 
-                if (invertLonLat == false && IsAnyPositionInverted(geoFeatures, metaFeatures))
+                if (!invertLonLat && IsAnyPositionInverted(geoFeatures, metaFeatures))
                 {
                     invertLonLat = true;
                     (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);

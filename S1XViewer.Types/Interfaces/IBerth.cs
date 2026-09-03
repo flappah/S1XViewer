@@ -1,6 +1,4 @@
-﻿using System.Xml;
-
-namespace S1XViewer.Types.Interfaces
+﻿namespace S1XViewer.Types.Interfaces
 {
     public interface IBerth : ILayout
     {
@@ -22,5 +20,8 @@ namespace S1XViewer.Types.Interfaces
         string TerminalIdentifier { get; set; }
         string UNLocationCode { get; set; }
 
+        string LocationMaritimeResourceName { get; set; }
+        string GlobalLocationNumber { get; set; }
+        string InteroperabilityIdentifier { get; set; } 
     }
 }

@@ -244,6 +244,56 @@ namespace S1XViewer.Model.Geometry
 
                 return createdEnvelope;
             }
+            else if (node.ChildNodes.Count == 2)
+            {
+                var lowerLeft = node.ChildNodes[0].InnerText;
+                var upperRight = node.ChildNodes[1].InnerText;
+
+                var llPos = lowerLeft.Replace(@"\t", " ").Replace(@"\n", " ").Split(new[] { " ", "," }, StringSplitOptions.RemoveEmptyEntries);
+                var urPos = upperRight.Replace(@"\t", " ").Replace(@"\n", " ").Split(new[] { " ", "," }, StringSplitOptions.RemoveEmptyEntries);
+
+                if (!double.TryParse(llPos[0], NumberStyles.Float, new CultureInfo("en-US"), out double llX))
+                {
+                    llX = 0.0;
+                }
+                if (!double.TryParse(llPos[1], NumberStyles.Float, new CultureInfo("en-US"), out double llY))
+                {
+                    llY = 0.0;
+                }
+
+                if (!double.TryParse(urPos[0], NumberStyles.Float, new CultureInfo("en-US"), out double urX))
+                {
+                    urX = 0.0;
+                }
+                if (!double.TryParse(urPos[1], NumberStyles.Float, new CultureInfo("en-US"), out double urY))
+                {
+                    urY = 0.0;
+                }
+
+                Esri.ArcGISRuntime.Geometry.Envelope createdEnvelope;
+                if (InvertLonLat == false)
+                {
+                    if (llY < -90.0 || llY > 90.0 || urY < -90.0 || urY > 90.0)
+                    {
+                        createdEnvelope =
+                            new Esri.ArcGISRuntime.Geometry.Envelope(llY, llX, urY, urX, SpatialReference.Create(_spatialReferenceSystem));
+
+                        InvertLonLat = true;
+                    }
+                    else
+                    {
+                        createdEnvelope =
+                            new Esri.ArcGISRuntime.Geometry.Envelope(llX, llY, urX, urY, SpatialReference.Create(_spatialReferenceSystem));
+                    }
+                }
+                else
+                {
+                    createdEnvelope =
+                        new Esri.ArcGISRuntime.Geometry.Envelope(llY, llX, urY, urX, SpatialReference.Create(_spatialReferenceSystem));
+                }
+
+                return createdEnvelope;
+            }
 
             return null;
         }

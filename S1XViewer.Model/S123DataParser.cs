@@ -50,7 +50,12 @@ namespace S1XViewer.Model
                     IFeature? feature = _featureFactory.FromXml(memberNode, nsmgr)?.DeepClone();
                     if (feature is IGeoFeature geoFeature && memberNode.HasChildNodes)
                     {
-                        XmlNode? geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
+                        XmlNode? geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("S123:geometry", nsmgr);
+                        if (geometryOfMemberNode == null)
+                        {
+                            geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
+                        }
+
                         if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                         {
                             geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
@@ -62,7 +67,12 @@ namespace S1XViewer.Model
                     {
                         if (feature is IMetaFeature metaFeature && memberNode.HasChildNodes)
                         {
-                            XmlNode? geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
+                            XmlNode? geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("S123:geometry", nsmgr);
+                            if (geometryOfMemberNode == null)
+                            {
+                                geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
+                            }
+
                             if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                             {
                                 metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
@@ -110,9 +120,9 @@ namespace S1XViewer.Model
 
             // retrieve boundingbox
             XmlNodeList boundingBoxNodes = xmlDocument.GetElementsByTagName("gml:boundedBy");
-            if (boundingBoxNodes != null && boundingBoxNodes.Count > 0)
+            if (boundingBoxNodes != null && boundingBoxNodes.Count > 0 && boundingBoxNodes[0].HasChildNodes)
             {
-                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0], nsmgr);
+                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0].FirstChild, nsmgr);
                 invertLonLat = _geometryBuilderFactory.InvertLonLat;
             }
 
@@ -142,7 +152,7 @@ namespace S1XViewer.Model
                 XmlNodeList memberNodes = xmlDocument.GetElementsByTagName("member");
                 (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);
 
-                if (invertLonLat == false && IsAnyPositionInverted(geoFeatures, metaFeatures))
+                if (!invertLonLat && IsAnyPositionInverted(geoFeatures, metaFeatures))
                 {
                     invertLonLat = true;
                     (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);

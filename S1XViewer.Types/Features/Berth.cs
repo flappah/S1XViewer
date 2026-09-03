@@ -24,6 +24,10 @@ namespace S1XViewer.Types.Features
         public string UNLocationCode { get; set; } = string.Empty;
         public string TerminalIdentifier { get; set; } = string.Empty;
 
+        // v2.0 attributes
+        public string LocationMaritimeResourceName { get; set; } = string.Empty;
+        public string InteroperabilityIdentifier { get; set; } = string.Empty;
+
         /// <summary>
         /// 
         /// </summary>
@@ -48,6 +52,9 @@ namespace S1XViewer.Types.Features
                 TextContent = TextContent == null
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                LocationMaritimeResourceName = LocationMaritimeResourceName,
+                GlobalLocationNumber = GlobalLocationNumber,
+                InteroperabilityIdentifier = InteroperabilityIdentifier,
                 Geometry = Geometry,
                 Links = Links == null
                     ? Array.Empty<ILink>()
@@ -87,6 +94,24 @@ namespace S1XViewer.Types.Features
                 return this;
 
             base.FromXml(node, mgr, nameSpacePrefix);
+
+            var locationMaritimeResourceNameNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}locationMaritimeResourceName", mgr);
+            if (locationMaritimeResourceNameNode != null && locationMaritimeResourceNameNode.HasChildNodes)
+            {
+                LocationMaritimeResourceName = locationMaritimeResourceNameNode.FirstChild?.InnerText ?? "";
+            }
+
+            var globalLocationNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}globalLocationNumber", mgr);
+            if (globalLocationNumberNode != null && globalLocationNumberNode.HasChildNodes)
+            {
+                GlobalLocationNumber = globalLocationNumberNode.FirstChild?.InnerText ?? "";
+            }
+
+            var interoperabilityIdentifierNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
+            if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
+            {
+                InteroperabilityIdentifier = interoperabilityIdentifierNode.FirstChild?.InnerText ?? "";
+            }
 
             //public float AvailableBerthingLength { get; set; } = 0.0f;
             var availableBerthingLengthNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}availableBerthingLength", mgr);

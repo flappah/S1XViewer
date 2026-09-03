@@ -63,7 +63,7 @@ namespace S1XViewer.HDF
                 var group = file.Group("/");
                 var attribute = group.Attribute("productSpecification");
                 var data = attribute.ReadString();
-                var version = data.First().Replace("INT.IHO.S-102.", "");
+                var version = data[0].Replace("INT.IHO.S-102.", "");
                 return version;
             }
         }
@@ -109,6 +109,28 @@ namespace S1XViewer.HDF
         public override async Task<(DateTime start, DateTime end)> RetrieveTimeFrameFromHdfDatasetAsync(string hdf5FileName)
         {
             return (DateTime.MinValue, DateTime.MinValue);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="fileName"></param>
+        /// <returns></returns>
+        public override string GetFirstTimeStamp(string fileName)
+        {
+            using (var file = H5File.OpenRead(fileName))
+            {
+                try
+                {
+                    var group = file.Group("/BathymetryCoverage/BathymetryCoverage.01/Group_001");
+                    var timePoint = group.Attribute("timePoint");
+                    return timePoint.ReadString()[0];
+                }
+                catch (Exception)
+                {
+                    return DateTime.MinValue.ToString();
+                }
+            }
         }
     }
 }

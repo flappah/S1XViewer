@@ -34,14 +34,14 @@ namespace S1XViewer.Model
                 throw new ArgumentNullException(nameof(xmlDocument));
             }
 
-            if (DataParsers == null || DataParsers.Count() == 0)
+            if (DataParsers == null || DataParsers.Length == 0)
             {
                 throw new Exception("No Dataparsers!");
             }
 
             string s12xTypeString = string.Empty;
             string version = string.Empty;
-            if (String.IsNullOrEmpty(UseStandard) == true)
+            if (String.IsNullOrEmpty(UseStandard))
             {
                 string namespaceName = xmlDocument.DocumentElement?.Name ?? string.Empty;
                 s12xTypeString = namespaceName.Substring(0, namespaceName.IndexOf(":"));

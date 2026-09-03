@@ -21,7 +21,7 @@ namespace S1XViewer.Model
         {
             string utmZone = "";
             int horizontalCRS = -1;
-            var horizontalCRSAttribute = hdf5S111Root.Attributes.Find("horizontalCRS"); // S111 v1.2
+            var horizontalCRSAttribute = hdf5S111Root.Attributes.Find("horizontalCRS"); 
             if (horizontalCRSAttribute != null)
             {
                 horizontalCRS = horizontalCRSAttribute?.Value<int>() ?? -1;
@@ -55,7 +55,7 @@ namespace S1XViewer.Model
             }
             else
             {
-                var horizontalDatumValueAttribute = hdf5S111Root.Attributes.Find("horizontalDatumValue"); // S111 v1.1
+                var horizontalDatumValueAttribute = hdf5S111Root.Attributes.Find("horizontalDatumValue"); 
                 var horizontalDatumValue = horizontalDatumValueAttribute?.Value<Int32>() ?? 0;
 
                 if (horizontalDatumValue > 0)
@@ -63,7 +63,7 @@ namespace S1XViewer.Model
                     var epochAttribute = hdf5S111Root.Attributes.Find("epoch");
                     var epoch = epochAttribute?.Value<string>() ?? string.Empty;
 
-                    if (String.IsNullOrEmpty(epoch) == false)
+                    if (!String.IsNullOrEmpty(epoch))
                     {
                         horizontalCRS = CorrectCRSWithEpoch(horizontalDatumValue, epoch);
                     }
@@ -73,6 +73,11 @@ namespace S1XViewer.Model
                         utmZone = FindUtmZone(horizontalDatumValue);
                     }
                 }
+            }
+
+            if (horizontalCRS != 4326)
+            {
+                utmZone = FindUtmZone(horizontalCRS);
             }
 
             return (horizontalCRS, utmZone);

@@ -1157,7 +1157,7 @@ namespace S1XViewer
              
             string selectedFilename = string.Empty;
             var productStandard = originalProductStandard?.Replace("-", "").ToUpper() ?? string.Empty;
-            if (productStandard.In("S102", "S104", "S111") == true)
+            if (productStandard.In("S102", "S104", "S111"))
             {
                 DateTime? selectedDateTime = DateTime.Now;
                 if (productFileNames.Count > 1)
@@ -1180,14 +1180,19 @@ namespace S1XViewer
 
                 var filename = selectedFilename.LastPart(@"\");
                 string optionalVersion = string.Empty;
-                if (string.IsNullOrEmpty(filename) == false)
+                if (!string.IsNullOrEmpty(filename))
                 {
                     var xmlNSMgr = new XmlNamespaceManager(xmlDocument.NameTable);
                     xmlNSMgr.AddNamespace("S100XC", "http://www.iho.int/s100/xc/5.2");
 
+                    var versionNode = xmlDocument.DocumentElement?.SelectSingleNode("S100XC:productSpecification/S100XC:version", xmlNSMgr);
+                    if (versionNode != null)
+                    {
+                        optionalVersion = versionNode.InnerText;
+                    }
+
                     var producerCodeNode = xmlDocument.DocumentElement?.SelectSingleNode("S100XC:datasetDiscoveryMetadata/S100XC:S100_DatasetDiscoveryMetadata/S100XC:producerCode", xmlNSMgr);
                     var producerCode = string.Empty;
-                    optionalVersion = "20"; // S104 V2.0
 
                     if (producerCodeNode == null)
                     {
@@ -1211,60 +1216,71 @@ namespace S1XViewer
                         producerCode = producerCodeNode.InnerText.PadRight(4, char.Parse("0"));
                     }
 
-                    var datasetDiscoveryMetadataNode = xmlDocument.DocumentElement?.SelectSingleNode($@"S100XC:datasetDiscoveryMetadata/S100XC:S100_DatasetDiscoveryMetadata[S100XC:fileName='file:/{producerCode}/{filename}']", xmlNSMgr);
-                    if (datasetDiscoveryMetadataNode == null)
+                    IProductSupportFactory productSupportFactory = _container.Resolve<IProductSupportFactory>();
+                    IProductSupportBase productSupport = productSupportFactory.Create(productStandard);
+                    var firstTimeStamp = productSupport.GetFirstTimeStamp(selectedFilename);
+
+                    if (firstTimeStamp != null && firstTimeStamp != "00010101T000000Z")
                     {
-                        datasetDiscoveryMetadataNode = xmlDocument.DocumentElement?.SelectSingleNode($@"S100XC:datasetDiscoveryMetadata/S100XC:S100_DatasetDiscoveryMetadata[S100XC:fileName='file:/{originalProductStandard}/DATASET_FILES/{producerCode}/{filename}']", xmlNSMgr);
-                    }
-                    if (datasetDiscoveryMetadataNode != null && datasetDiscoveryMetadataNode.ChildNodes.Count > 0)
-                    {
-                        DateTime beginTime = DateTime.Now;
-                        var beginTimeNode = datasetDiscoveryMetadataNode.SelectSingleNode(@"S100XC:temporalExtent/S100XC:timeInstantBegin", xmlNSMgr);
-                        if (beginTimeNode != null && beginTimeNode.HasChildNodes)
+                        var datasetDiscoveryMetadataNode = xmlDocument.DocumentElement?.SelectSingleNode($@"S100XC:datasetDiscoveryMetadata/S100XC:S100_DatasetDiscoveryMetadata[S100XC:fileName='file:/{producerCode}/{filename}']", xmlNSMgr);
+                        if (datasetDiscoveryMetadataNode == null)
                         {
-                            DateTime.TryParse(beginTimeNode.InnerText, out beginTime);
+                            datasetDiscoveryMetadataNode = xmlDocument.DocumentElement?.SelectSingleNode($@"S100XC:datasetDiscoveryMetadata/S100XC:S100_DatasetDiscoveryMetadata[S100XC:fileName='file:/{originalProductStandard}/DATASET_FILES/{producerCode}/{filename}']", xmlNSMgr);
                         }
-
-                        DateTime endTime = DateTime.Now;
-                        var endTimeNode = datasetDiscoveryMetadataNode.SelectSingleNode(@"S100XC:temporalExtent/S100XC:timeInstantEnd", xmlNSMgr);
-                        if (endTimeNode != null && endTimeNode.HasChildNodes)
+                        if (datasetDiscoveryMetadataNode != null && datasetDiscoveryMetadataNode.ChildNodes.Count > 0)
                         {
-                            DateTime.TryParse(endTimeNode.InnerText, out endTime);
+                            DateTime beginTime = DateTime.Now;
+                            var beginTimeNode = datasetDiscoveryMetadataNode.SelectSingleNode(@"S100XC:temporalExtent/S100XC:timeInstantBegin", xmlNSMgr);
+                            if (beginTimeNode != null && beginTimeNode.HasChildNodes)
+                            {
+                                DateTime.TryParse(beginTimeNode.InnerText, out beginTime);
+                            }
+
+                            DateTime endTime = DateTime.Now;
+                            var endTimeNode = datasetDiscoveryMetadataNode.SelectSingleNode(@"S100XC:temporalExtent/S100XC:timeInstantEnd", xmlNSMgr);
+                            if (endTimeNode != null && endTimeNode.HasChildNodes)
+                            {
+                                DateTime.TryParse(endTimeNode.InnerText, out endTime);
+                            }
+
+                            var selectDateTimeWindow = new SelectDateTimeWindow
+                            {
+                                Owner = System.Windows.Application.Current.MainWindow
+                            };
+                            selectDateTimeWindow.textblockInfo.Text = $"Values available from {beginTime.ToUniversalTime().ToString()} UTC to {endTime.ToUniversalTime().ToString()} UTC. Select a Date and a Time.";
+                            selectDateTimeWindow.FirstValidDate = beginTime.ToUniversalTime();
+                            selectDateTimeWindow.LastValidDate = endTime.ToUniversalTime();
+                            selectDateTimeWindow.datePicker.SelectedDate = beginTime.ToUniversalTime();
+                            selectDateTimeWindow.ShowDialog();
+                            selectedDateTime = selectDateTimeWindow.SelectedDateTime;
+
+                            _syncContext?.Post(new SendOrPostCallback(o =>
+                            {
+                                buttonBackward.Tag = beginTime.ToUniversalTime();
+                                buttonForward.Tag = endTime.ToUniversalTime();
+                                textBoxTimeValue.Text = ((DateTime)selectedDateTime).ToString("yy-MM-dd HH:mm");
+                                textBoxTimeValue.Tag = $"{selectedFilename}#{productStandard}#{selectedDateTime}#{optionalVersion}";
+                            }), null);
                         }
-
-                        var selectDateTimeWindow = new SelectDateTimeWindow();
-                        selectDateTimeWindow.Owner = System.Windows.Application.Current.MainWindow;
-                        selectDateTimeWindow.textblockInfo.Text = $"Values available from {beginTime.ToUniversalTime().ToString()} UTC to {endTime.ToUniversalTime().ToString()} UTC. Select a Date and a Time.";
-                        selectDateTimeWindow.FirstValidDate = beginTime.ToUniversalTime();
-                        selectDateTimeWindow.LastValidDate = endTime.ToUniversalTime();
-                        selectDateTimeWindow.datePicker.SelectedDate = beginTime.ToUniversalTime();
-                        selectDateTimeWindow.ShowDialog();
-                        selectedDateTime = selectDateTimeWindow.SelectedDateTime;
-
-                        _syncContext?.Post(new SendOrPostCallback(o =>
-                        {
-                            buttonBackward.Tag = beginTime.ToUniversalTime();
-                            buttonForward.Tag = endTime.ToUniversalTime();
-                            textBoxTimeValue.Text = ((DateTime)selectedDateTime).ToString("yy-MM-dd HH:mm");
-                            textBoxTimeValue.Tag = $"{selectedFilename}#{productStandard}#{selectedDateTime}#{optionalVersion}";
-                        }), null);
                     }
                 }
 
-                if (String.IsNullOrEmpty(selectedFilename) == false && selectedDateTime != null)
+                if (!String.IsNullOrEmpty(selectedFilename) && selectedDateTime != null)
                 {
                     await LoadHDF5File(productStandard, selectedFilename, selectedDateTime, true, optionalVersion);
                 }
             }
             else if (productFileNames.Count > 1)
             {
-                var selectDatasetWindow = new SelectDatasetWindow();
-                selectDatasetWindow.Owner = System.Windows.Application.Current.MainWindow; 
+                var selectDatasetWindow = new SelectDatasetWindow
+                {
+                    Owner = System.Windows.Application.Current.MainWindow
+                };
                 selectDatasetWindow.dataGrid.ItemsSource = exchangeSetLoader.DatasetInfoItems;
                 selectDatasetWindow.ShowDialog();
 
                 selectedFilename = selectDatasetWindow.SelectedFilename;
-                if (String.IsNullOrEmpty(selectedFilename) == false)
+                if (!String.IsNullOrEmpty(selectedFilename))
                 {
                     await LoadGMLFile(productStandard, selectedFilename);
                 }
@@ -1354,7 +1370,7 @@ namespace S1XViewer
             dataGridFeatureProperties.ItemsSource = null;
             treeViewFeatures.Items.Clear();
 
-            if (reinitGeoLayers == true || productStandard != "S102")
+            if (reinitGeoLayers || productStandard != "S102")
             {
                 _dataPackages.Clear();
 
@@ -1394,7 +1410,13 @@ namespace S1XViewer
                     if (!String.IsNullOrEmpty(productVersion) && !productVersion.Equals("1.0"))
                     {
                         version = productVersion.Replace(".", "");
-                    }
+                   }
+                }
+
+                var splittedVersion = version.Split('.', StringSplitOptions.RemoveEmptyEntries);
+                if (splittedVersion.Length > 1)
+                {
+                    version = $"{splittedVersion[0]}{splittedVersion[1]}";
                 }
 
                 IDataPackageParser dataParser = _container.Resolve<IDataPackageParser>();
@@ -1412,7 +1434,7 @@ namespace S1XViewer
                 });
 
                 // if there's no selected timeframe, retrieve timeframe from HDF5 file and ask user to select a valid date
-                if (selectedDateTime == null && $"{productStandard}/{dataCodingFormat}".In("S111/4") == false)
+                if (selectedDateTime == null && !$"{productStandard}/{dataCodingFormat}".In("S111/4"))
                 {
                     (DateTime start, DateTime end) timeframePresentInFile = await productSupport.RetrieveTimeFrameFromHdfDatasetAsync(fileName);
 
