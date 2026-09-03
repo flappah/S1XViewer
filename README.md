@@ -1,5 +1,5 @@
 # S1XViewer
-A viewer for Windows .NET 6.0 for viewing S1xx files, currently supporting S102 (DCF2), S104 (DCF1 (v1), DCF2 (v1,v2), DCF3(v1), DCF8(v1)), S111 (DCF1(v1,v2), DCF2(v1,v2), DCF3(v1,v2), DCF4(v1,v2), DCF8(v1,v2)), S122, S123, S128 (v1,v2) and S131 GML formats. This S1XViewer supersedes the [S1xxViewer](https://github.com/flappah/s1xxviewer). 
+A viewer for Windows .NET 6.0 for viewing S1xx files, currently supporting S102 (DCF2 (v2,v3)), S104 (DCF1 (v1), DCF2 (v1,v2), DCF3(v1), DCF8(v1)), S111 (DCF1(v1,v2), DCF2(v1,v2), DCF3(v1,v2), DCF4(v1,v2), DCF8(v1,v2)), S122 (v1), S123 (v1), S128 (v1,v2) and S131 (v2) GML formats. This S1XViewer supersedes the [S1xxViewer](https://github.com/flappah/s1xxviewer). 
 
 The viewer has different parsers and renderers for IHO's S102 (DCF2), S104 (DCF1 (v1), DCF2 (v1,v2), DCF3(v1), DCF8(v1)), S111 (DCF1(v1,v2), DCF2(v1,v2), DCF3(v1,v2), DCF4(v1,v2), DCF8(v1,v2)), S122, S123, S128 (v1,v2) and S131 GML files. For presentation it uses the ESRI ArcGIS Runtime and currently is using the developer license only. The viewer now supports version 2.0 of the S104 standard. This has implications for the DCF support. In version 2.0 there is only the availability of DCF2 data to be stored. The viewer supports this.
 
