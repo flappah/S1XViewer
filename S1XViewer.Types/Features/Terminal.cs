@@ -5,19 +5,16 @@ using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
-    public class Terminal : Layout, IS131Feature, ITerminal
+    public class Terminal : Layout, ITerminal, IS131Feature
     {
         public string PortFacilityNumber { get; set; } = string.Empty;
         public string CategoryOfHarbourFacility { get; set; } = string.Empty;
+        public string CategoryOfTerminal { get; set; } = string.Empty;
         public string[] CategoryOfCargo { get; set; } = new string[0];
         public string[] Product { get; set; } = new string[0];
         public string TerminalIdentifier { get; set; } = string.Empty;
         public string SMDGTerminalCode { get; set; } = string.Empty;
         public string UNLocationCode { get; set; } = string.Empty;
-
-        // v2.0 attributes
-        public string LocationMaritimeResourceName { get; set; } = string.Empty;
-        public string InteroperabilityIdentifier { get; set; } = string.Empty;
 
         /// <summary>
         /// 
@@ -38,25 +35,38 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
                 LocationMaritimeResourceName = LocationMaritimeResourceName,
                 GlobalLocationNumber = GlobalLocationNumber,
-                InteroperabilityIdentifier = InteroperabilityIdentifier,
-                Geometry = Geometry,
-                Links = Links == null
-                    ? Array.Empty<Link>()
-                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink),
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 PortFacilityNumber = PortFacilityNumber,
                 CategoryOfHarbourFacility = CategoryOfHarbourFacility,
+                CategoryOfTerminal = CategoryOfTerminal,
                 CategoryOfCargo = CategoryOfCargo == null ? new string[0] : Array.ConvertAll(CategoryOfCargo, s => s),
                 Product = Product == null ? new string[0] : Array.ConvertAll(Product, s => s),
                 TerminalIdentifier = TerminalIdentifier,
                 SMDGTerminalCode = SMDGTerminalCode,
-                UNLocationCode = UNLocationCode
+                UNLocationCode = UNLocationCode,
+                Geometry = Geometry,
+                Links = Links == null
+                    ? Array.Empty<Link>()
+                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
             };
         }
 
@@ -77,24 +87,6 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
-            var locationMaritimeResourceNameNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}locationMaritimeResourceName", mgr);
-            if (locationMaritimeResourceNameNode != null && locationMaritimeResourceNameNode.HasChildNodes)
-            {
-                LocationMaritimeResourceName = locationMaritimeResourceNameNode.FirstChild?.InnerText ?? "";
-            }
-
-            var globalLocationNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}globalLocationNumber", mgr);
-            if (globalLocationNumberNode != null && globalLocationNumberNode.HasChildNodes)
-            {
-                GlobalLocationNumber = globalLocationNumberNode.FirstChild?.InnerText ?? "";
-            }
-
-            var interoperabilityIdentifierNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
-            if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
-            {
-                InteroperabilityIdentifier = interoperabilityIdentifierNode.FirstChild?.InnerText ?? "";
-            }
-
             var portFacilityNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}portFacilityNumber", mgr);
             if (portFacilityNumberNode != null && portFacilityNumberNode.HasChildNodes)
             {
@@ -107,15 +99,23 @@ namespace S1XViewer.Types.Features
                 CategoryOfHarbourFacility = categoryOfHarbourFacilityNode.FirstChild?.InnerText ?? string.Empty;
             }
 
+            var categoryOfTerminalNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfTerminal", mgr);
+            if (categoryOfTerminalNode != null && categoryOfTerminalNode.HasChildNodes)
+            {
+                CategoryOfTerminal = categoryOfTerminalNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
             var categoryOfCargoNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfCargo", mgr);
             if (categoryOfCargoNodes != null && categoryOfCargoNodes.Count > 0)
             {
                 var categoryOfCargos = new List<string>();
                 foreach (XmlNode categoryOfCargoNode in categoryOfCargoNodes)
                 {
-                    if (categoryOfCargoNode != null && categoryOfCargoNode.HasChildNodes && String.IsNullOrEmpty(categoryOfCargoNode.FirstChild?.InnerText) == false)
+                    if (categoryOfCargoNode != null && 
+                        categoryOfCargoNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(categoryOfCargoNode.FirstChild?.InnerText ?? ""))
                     {
-                        categoryOfCargos.Add(categoryOfCargoNode.FirstChild?.InnerText);
+                        categoryOfCargos.Add(categoryOfCargoNode.FirstChild?.InnerText ?? "");
                     }
                 }
 
@@ -129,9 +129,11 @@ namespace S1XViewer.Types.Features
                 var products = new List<string>();
                 foreach (XmlNode productNode in productNodes)
                 {
-                    if (productNode != null && productNode.HasChildNodes && String.IsNullOrEmpty(productNode.FirstChild?.InnerText) == false)
+                    if (productNode != null && 
+                        productNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(productNode.FirstChild?.InnerText ?? ""))
                     {
-                        products.Add(productNode.FirstChild?.InnerText);
+                        products.Add(productNode.FirstChild?.InnerText ?? "");
                     }
                 }
 
@@ -168,13 +170,13 @@ namespace S1XViewer.Types.Features
         {
             var productAttribute = Product.ToList();
 
-            if (productAttribute.Count() == 1 &&
-                (productAttribute.Where(q => q.Trim().Equals("1")).Count() > 0 ||
-                productAttribute.Where(q => q.Trim().Equals("7")).Count() > 0 ||
-                productAttribute.Where(q => q.Trim().Equals("18")).Count() > 0 ||
-                productAttribute.Where(q => q.Trim().Equals("19")).Count() > 0))
+            if (productAttribute.Count == 1 &&
+                (productAttribute.Count(q => q.Trim().Equals("1")) > 0 ||
+                 productAttribute.Count(q => q.Trim().Equals("7")) > 0 ||
+                 productAttribute.Count(q => q.Trim().Equals("18")) > 0 ||
+                 productAttribute.Count(q => q.Trim().Equals("19")) > 0))
             {
-                switch (productAttribute.First())
+                switch (productAttribute[0])
                 {
                     case "1":
                         return "TRMOIL91";
@@ -192,7 +194,7 @@ namespace S1XViewer.Types.Features
                         return "TRMGEN91";
                 }
             }
-            else if (String.IsNullOrWhiteSpace(CategoryOfHarbourFacility?.Trim()) == false)
+            else if (!String.IsNullOrWhiteSpace(CategoryOfHarbourFacility?.Trim()))
             {
                 switch(CategoryOfHarbourFacility.Trim())
                 {

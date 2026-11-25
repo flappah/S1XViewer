@@ -1,6 +1,6 @@
 ﻿namespace S1XViewer.Types.Interfaces
 {
-    public interface ISupervisedArea : IOrganisationContactArea
+    public interface ISupervisedArea : IOrganizationContactArea
     {        
     }
 }

@@ -30,20 +30,35 @@ namespace S1XViewer.Types.Features
                     ? new DateRange[0]
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? new ITextContent[0]
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
-                Geometry = Geometry,
-                Links = Links == null
-                    ? new ILink[0]
-                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
+                LocationMaritimeResourceName = LocationMaritimeResourceName,
+                GlobalLocationNumber = GlobalLocationNumber,
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 CategoryOfMooringWarpingFacility = CategoryOfMooringWarpingFacility,
                 IDCode = IDCode,
                 BollardDescription = BollardDescription,
                 BollardPull = BollardPull,
-                HeavingLinesFromShore = HeavingLinesFromShore
+                HeavingLinesFromShore = HeavingLinesFromShore,
+                Geometry = Geometry,
+                Links = Links == null
+                    ? new ILink[0]
+                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
             };
         }
 

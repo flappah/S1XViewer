@@ -1,6 +1,4 @@
-﻿using System.Xml;
-
-namespace S1XViewer.Types.Interfaces
+﻿namespace S1XViewer.Types.Interfaces
 {
     public interface IBerthPosition : ILayout
     {
@@ -14,9 +12,5 @@ namespace S1XViewer.Types.Interfaces
         string[] MetreMarkNumber { get; set; }
         string RampNumber { get; set; }
 
-        // v2.0 attributes
-        string LocationMaritimeResourceName { get; set; }
-        string GlobalLocationNumber { get; set; }
-        string InteroperabilityIdentifier { get; set; }
     }
 }

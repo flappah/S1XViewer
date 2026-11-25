@@ -27,11 +27,26 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<ITextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
+                LocationMaritimeResourceName = LocationMaritimeResourceName,
+                GlobalLocationNumber = GlobalLocationNumber,
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 Geometry = Geometry,
                 ServiceAccessProcedure = ServiceAccessProcedure,
                 RequirementsForMaintenanceOfListeningWatch = RequirementsForMaintenanceOfListeningWatch,

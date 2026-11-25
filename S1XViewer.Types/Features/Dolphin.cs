@@ -7,11 +7,7 @@ namespace S1XViewer.Types.Features
 {
     public class Dolphin : HarbourPhysicalInfrastructure, IDolphin, IS131Feature
     {
-        public string[] CategoryOfDolphin { get; set; } = new string[0];
-
-        // v2.0 attributes
-        public string LocationMaritimeResourceName { get; set; } = string.Empty;
-        public string InteroperabilityIdentifier { get; set; } = string.Empty;
+        public string[] CategoryOfDolphin { get; set; } = Array.Empty<string>();
 
         /// <summary>
         /// 
@@ -32,21 +28,33 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
                 LocationMaritimeResourceName = LocationMaritimeResourceName,
                 GlobalLocationNumber = GlobalLocationNumber,
-                InteroperabilityIdentifier = InteroperabilityIdentifier,
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 CategoryOfDolphin = CategoryOfDolphin == null
-                 ? new string[0]
+                    ? Array.Empty<string>()
                     : Array.ConvertAll(CategoryOfDolphin, f => f),
                 Geometry = Geometry,
                 Links = Links == null
                     ? Array.Empty<ILink>()
-                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink),
+                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
             };
         }
 
@@ -67,24 +75,6 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
-            var locationMaritimeResourceNameNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}locationMaritimeResourceName", mgr);
-            if (locationMaritimeResourceNameNode != null && locationMaritimeResourceNameNode.HasChildNodes)
-            {
-                LocationMaritimeResourceName = locationMaritimeResourceNameNode.FirstChild?.InnerText ?? "";
-            }
-
-            var globalLocationNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}globalLocationNumber", mgr);
-            if (globalLocationNumberNode != null && globalLocationNumberNode.HasChildNodes)
-            {
-                GlobalLocationNumber = globalLocationNumberNode.FirstChild?.InnerText ?? "";
-            }
-
-            var interoperabilityIdentifierNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
-            if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
-            {
-                InteroperabilityIdentifier = interoperabilityIdentifierNode.FirstChild?.InnerText ?? "";
-            }
-
             var categoryOfDolphinNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfDolphin", mgr);
             if (categoryOfDolphinNodes != null && categoryOfDolphinNodes.Count > 0)
             {
@@ -102,19 +92,19 @@ namespace S1XViewer.Types.Features
                 CategoryOfDolphin = categories.ToArray();
             }
 
-            var linkNodes = node.FirstChild.SelectNodes("*[boolean(@xlink:href)]", mgr);
-            if (linkNodes != null && linkNodes.Count > 0)
-            {
-                var links = new List<Link>();
-                foreach (XmlNode linkNode in linkNodes)
-                {
-                    var newLink = new Link();
-                    newLink.FromXml(linkNode, mgr);
-                    links.Add(newLink);
-                }
+            //var linkNodes = node.FirstChild?.SelectNodes("*[boolean(@xlink:href)]", mgr);
+            //if (linkNodes != null && linkNodes.Count > 0)
+            //{
+            //    var links = new List<Link>();
+            //    foreach (XmlNode linkNode in linkNodes)
+            //    {
+            //        var newLink = new Link();
+            //        newLink.FromXml(linkNode, mgr);
+            //        links.Add(newLink);
+            //    }
 
-                Links = links.ToArray();
-            }
+            //    Links = links.ToArray();
+            //}
 
             return this;
         }

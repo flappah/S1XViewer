@@ -45,11 +45,17 @@ namespace S1XViewer.Types.Features
                 FeatureName = featureNames.ToArray();
             }
 
-            var sourceIndicationNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sourceIndication", mgr);
-            if (sourceIndicationNode != null && sourceIndicationNode.HasChildNodes)
+            var sourceIndicationNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sourceIndication", mgr);
+            if (sourceIndicationNodes != null && sourceIndicationNodes.Count > 0)
             {
-                SourceIndication = new SourceIndication();
-                SourceIndication.FromXml(sourceIndicationNode, mgr, nameSpacePrefix);
+                var sourceIndications = new List<SourceIndication>();
+                foreach (XmlNode sourceIndicationNode in sourceIndicationNodes)
+                {
+                    var newSourceIndication = new SourceIndication();
+                    newSourceIndication.FromXml(sourceIndicationNode, mgr, nameSpacePrefix);
+                    sourceIndications.Add(newSourceIndication);
+                }
+                SourceIndication = sourceIndications.ToArray();
             }
 
             var textContentNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}textContent", mgr);

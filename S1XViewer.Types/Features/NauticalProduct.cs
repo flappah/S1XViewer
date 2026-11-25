@@ -55,8 +55,8 @@ namespace S1XViewer.Types.Features
                     ? new IInformation[0]
                     : Array.ConvertAll(Information, i => i.DeepClone() as IInformation),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 Payment = Payment == null
                     ? new IPayment[0]
                     : Array.ConvertAll(Payment, p => p.DeepClone() as IPayment),

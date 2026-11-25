@@ -10,7 +10,7 @@ namespace S1XViewer.Types.Interfaces
         string CategoryOfPreference { get; set; }
         string CategoryOfVessel { get; set; }
         string[] CommunicationChannel { get; set; }
-        string Destination { get; set; }
+        string PBPDestination { get; set; }
         string PilotMovement { get; set; }
         string PilotVessel { get; set; }
         string[] Status { get; set; }

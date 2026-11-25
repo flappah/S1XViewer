@@ -37,12 +37,9 @@ namespace S1XViewer.Types
             if (mgr == null)
                 return this;
 
-            if (node.HasChildNodes)
+            if (node.HasChildNodes && node.Attributes?.Count > 0 && node.Attributes.Contains("gml:id") == true)
             {
-                if (node.Attributes?.Count > 0 && node.Attributes.Contains("gml:id") == true)
-                {
-                    Id = node.Attributes["gml:id"]?.InnerText ?? string.Empty;
-                }
+                Id = node.Attributes["gml:id"]?.InnerText ?? string.Empty;
             }
 
             var featureObjectIdentifierNode = node.SelectSingleNode("S100:featureObjectIdentifier", mgr);
@@ -50,13 +47,6 @@ namespace S1XViewer.Types
             {
                 FeatureObjectIdentifier = new FeatureObjectIdentifier();
                 FeatureObjectIdentifier.FromXml(featureObjectIdentifierNode, mgr);
-            }
-
-            var foidNode = node.SelectSingleNode("S100:featureObjectIdentifier", mgr);
-            if (foidNode != null && foidNode.HasChildNodes)
-            {
-                FeatureObjectIdentifier = new FeatureObjectIdentifier();
-                FeatureObjectIdentifier.FromXml(foidNode, mgr);
             }
 
             var linkNodes = node.SelectNodes("*[boolean(@xlink:href)]", mgr);

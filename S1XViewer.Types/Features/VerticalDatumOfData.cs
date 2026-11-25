@@ -48,13 +48,11 @@ namespace S1XViewer.Types.Features
             if (mgr == null)
                 return this;
 
-            if (node.HasChildNodes)
+            if (node.HasChildNodes && 
+                node.Attributes?.Count > 0 &&
+                node.Attributes.Contains("gml:id"))
             {
-                if (node.Attributes?.Count > 0 &&
-                    node.Attributes.Contains("gml:id") == true)
-                {
-                    Id = node.Attributes["gml:id"]?.InnerText ?? string.Empty;
-                }
+                Id = node.Attributes["gml:id"]?.InnerText ?? string.Empty;
             }
 
             var featureObjectIdentifierNode = node.SelectSingleNode("S100:featureObjectIdentifier", mgr);
@@ -62,13 +60,6 @@ namespace S1XViewer.Types.Features
             {
                 FeatureObjectIdentifier = new FeatureObjectIdentifier();
                 FeatureObjectIdentifier.FromXml(featureObjectIdentifierNode, mgr);
-            }
-
-            var foidNode = node.SelectSingleNode("S100:featureObjectIdentifier", mgr);
-            if (foidNode != null && foidNode.HasChildNodes)
-            {
-                FeatureObjectIdentifier = new FeatureObjectIdentifier();
-                FeatureObjectIdentifier.FromXml(foidNode, mgr);
             }
 
             var verticalDatumNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}verticalDatum", mgr);

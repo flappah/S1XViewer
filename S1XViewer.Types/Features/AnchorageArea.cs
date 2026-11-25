@@ -29,8 +29,8 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<ITextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),

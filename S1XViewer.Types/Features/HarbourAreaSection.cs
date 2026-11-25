@@ -30,11 +30,26 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
+                LocationMaritimeResourceName = LocationMaritimeResourceName,
+                GlobalLocationNumber = GlobalLocationNumber,
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 Geometry = Geometry,
                 Links = Links == null
                     ? Array.Empty<ILink>()
@@ -74,9 +89,11 @@ namespace S1XViewer.Types.Features
                 var harbourFacilities = new List<string>();
                 foreach (XmlNode categoryOfHarbourFacilityNode in categoryOfHarbourFacilityNodes)
                 {
-                    if (categoryOfHarbourFacilityNode != null && categoryOfHarbourFacilityNode.HasChildNodes && String.IsNullOrEmpty(categoryOfHarbourFacilityNode.FirstChild?.InnerText) == false)
+                    if (categoryOfHarbourFacilityNode != null && 
+                        categoryOfHarbourFacilityNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(categoryOfHarbourFacilityNode.FirstChild?.InnerText ?? ""))
                     {
-                        harbourFacilities.Add(categoryOfHarbourFacilityNode.FirstChild?.InnerText);
+                        harbourFacilities.Add(categoryOfHarbourFacilityNode.FirstChild?.InnerText ?? "");
                     }
                 }
 
@@ -105,7 +122,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            if (String.IsNullOrEmpty(CategoryOfPortSection) == false)
+            if (!String.IsNullOrEmpty(CategoryOfPortSection))
             {
                 switch (CategoryOfPortSection.Trim())
                 {
@@ -133,39 +150,39 @@ namespace S1XViewer.Types.Features
             }
             else if (CategoryOfHarbourFacility?.Length > 0) 
             { 
-                if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("1")).Count() > 0) 
+                if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("1"))) 
                 {
                     return "ROLROL01";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("4")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("4")))
                 {
                     return "HRBFAC09";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("5")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("5")))
                 {
                     return "SMCFAC02";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("6")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("6")))
                 {
                     return "HRBFAC91";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("9")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("9")))
                 {
                     return "HRBFAC93";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("14")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("14")))
                 {
                     return "HRBFAC95";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("15")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("15")))
                 {
                     return "HRBFAC96";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("16")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("16")))
                 {
                     return "HRBFAC97";
                 }
-                else if (CategoryOfHarbourFacility.ToList().Where(q => q.Trim().Equals("17")).Count() > 0)
+                else if (CategoryOfHarbourFacility.Any(q => q.Trim().Equals("17")))
                 {
                     return "HRBFAC98";
                 }

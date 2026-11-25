@@ -27,8 +27,8 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<ITextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
@@ -95,11 +95,17 @@ namespace S1XViewer.Types.Features
                 FeatureName = featureNames.ToArray();
             }
 
-            var sourceIndication = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sourceIndication", mgr);
-            if (sourceIndication != null && sourceIndication.HasChildNodes)
+            var sourceIndicationNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sourceIndication", mgr);
+            if (sourceIndicationNodes != null && sourceIndicationNodes.Count > 0)
             {
-                SourceIndication = new SourceIndication();
-                SourceIndication.FromXml(sourceIndication, mgr, nameSpacePrefix);
+                var sourceIndications = new List<SourceIndication>();
+                foreach (XmlNode sourceIndicationNode in sourceIndicationNodes)
+                {
+                    var newSourceIndication = new SourceIndication();
+                    newSourceIndication.FromXml(sourceIndicationNode, mgr, nameSpacePrefix);
+                    sourceIndications.Add(newSourceIndication);
+                }
+                SourceIndication = sourceIndications.ToArray();
             }
 
             var textContentNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}textContent", mgr);

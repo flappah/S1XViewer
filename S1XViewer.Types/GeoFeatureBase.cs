@@ -2,6 +2,7 @@
 using Esri.ArcGISRuntime.Geometry;
 using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
+using System.Globalization;
 using System.Xml;
 
 namespace S1XViewer.Types
@@ -11,20 +12,22 @@ namespace S1XViewer.Types
         public IFeatureName[] FeatureName { get; set; } = Array.Empty<FeatureName>();
         public IDateRange FixedDateRange { get; set; } = new DateRange();
         public IDateRange[] PeriodicDateRange { get; set; } = Array.Empty<DateRange>();
-        public ISourceIndication SourceIndication { get; set; } = new SourceIndication();
+        public ISourceIndication[] SourceIndication { get; set; } = Array.Empty<SourceIndication>();
         public ITextContent[] TextContent { get; set; } = Array.Empty<TextContent>();
 
-        /* S131 */
-        public string LocationMRN { get; set; }  = string.Empty;
-        public string GlobalLocationNumber { get; set; } = string.Empty;
+        // v2.0 attributes
         public IRxnCode[] RxnCode { get; set; } = Array.Empty<RxnCode>();
         public IGraphic[] Graphic { get; set; } = Array.Empty<Graphic>();
-        public string Source {  get; set; } = string.Empty;
+        public string ScaleMinimum { get; set; } = string.Empty;
+        public string Source { get; set; } = string.Empty;
         public string SourceType { get; set; } = string.Empty;
-        public DateTime ReportedDate {  get; set; } = DateTime.MinValue;
+        public DateTime ReportedDate { get; set; } = DateTime.MinValue;
+        public string LocationMaritimeResourceName { get; set; } = string.Empty;
+        public string GlobalLocationNumber { get; set; } = string.Empty;
+        public string[] InteroperabilityIdentifier { get; set; } = Array.Empty<string>();
 
         /// <summary>
-        /// 
+        ///     Every geo-feature has a geometry, which can be a point, line or polygon. This property is used to store the geometry of the feature.
         /// </summary>
         public Esri.ArcGISRuntime.Geometry.Geometry? Geometry { get; set; }
 
@@ -83,11 +86,17 @@ namespace S1XViewer.Types
                 PeriodicDateRange = dateRanges.ToArray();
             }
 
-            var sourceIndicationNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sourceIndication", mgr);
-            if (sourceIndicationNode != null && sourceIndicationNode.HasChildNodes)
+            var sourceIndicationNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sourceIndication", mgr);
+            if (sourceIndicationNodes != null && sourceIndicationNodes.Count > 0)
             {
-                SourceIndication = new SourceIndication();
-                SourceIndication.FromXml(sourceIndicationNode, mgr, nameSpacePrefix);
+                var sourceIndications = new List<SourceIndication>();
+                foreach (XmlNode sourceIndicationNode in sourceIndicationNodes)
+                {
+                    var newSourceIndication = new SourceIndication();
+                    newSourceIndication.FromXml(sourceIndicationNode, mgr, nameSpacePrefix);
+                    sourceIndications.Add(newSourceIndication);
+                }
+                SourceIndication = sourceIndications.ToArray();
             }
 
             var textContentNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}textContent", mgr);
@@ -106,17 +115,34 @@ namespace S1XViewer.Types
                 TextContent = textContentItems.ToArray();
             }
 
-            /* S131 */
             var locationMRNNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}locationMRN", mgr);
             if (locationMRNNode != null && locationMRNNode.HasChildNodes)
             {
-                LocationMRN = locationMRNNode.FirstChild?.InnerText ?? string.Empty;
+                LocationMaritimeResourceName = locationMRNNode.FirstChild?.InnerText ?? string.Empty;
             }
 
             var globalLocationNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}globalLocationNumber", mgr);
             if (globalLocationNumberNode != null && globalLocationNumberNode.HasChildNodes)
             {
                 GlobalLocationNumber = globalLocationNumberNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            var interoperabilityIdentifierNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
+            if (interoperabilityIdentifierNodes != null && interoperabilityIdentifierNodes.Count > 0)
+            {
+                var identifiers = new List<string>();
+                foreach (XmlNode interoperabilityIdentifierNode in interoperabilityIdentifierNodes)
+                {
+                    if (interoperabilityIdentifierNode != null && 
+                        interoperabilityIdentifierNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(interoperabilityIdentifierNode.FirstChild?.InnerText))
+                    {
+                        identifiers.Add(interoperabilityIdentifierNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+
+                identifiers.Sort();
+                InteroperabilityIdentifier = identifiers.ToArray();
             }
 
             var rxNCodeNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}rxNCode", mgr);
@@ -151,6 +177,12 @@ namespace S1XViewer.Types
                 Graphic = graphicItems.ToArray();
             }
 
+            var scaleMinimumNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}scaleMinimum", mgr);
+            if (scaleMinimumNode != null && scaleMinimumNode.HasChildNodes)
+            {
+                ScaleMinimum = scaleMinimumNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
             var sourceNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}source", mgr);
             if (sourceNode != null && sourceNode.HasChildNodes)
             {
@@ -164,9 +196,15 @@ namespace S1XViewer.Types
             }
 
             var reportedDateNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}reportedDate", mgr);
-            if (reportedDateNode != null && reportedDateNode.HasChildNodes)
+            if (reportedDateNode != null && 
+                reportedDateNode.HasChildNodes &&
+                !String.IsNullOrEmpty(reportedDateNode.FirstChild?.InnerText ?? ""))
             {
-                if (DateTime.TryParse(reportedDateNode.FirstChild?.InnerText, out DateTime reportedDateValue))
+                if (DateTime.TryParseExact(reportedDateNode.FirstChild?.InnerText ?? "", "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime reportedDateValue))
+                {
+                    ReportedDate = reportedDateValue;
+                }
+                else if (DateTime.TryParseExact(reportedDateNode.FirstChild?.InnerText ?? "", "yyyyMMdd", CultureInfo.InvariantCulture, DateTimeStyles.None, out reportedDateValue))
                 {
                     ReportedDate = reportedDateValue;
                 }

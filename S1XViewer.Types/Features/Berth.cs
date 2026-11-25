@@ -1,5 +1,7 @@
 ﻿using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
+using S1XViewer.Types.Links;
+using System.Globalization;
 using System.Xml;
 
 namespace S1XViewer.Types.Features
@@ -13,11 +15,12 @@ namespace S1XViewer.Types.Features
         public float Elevation { get; set; } = 0.0f;
         public bool CathodicProtectionSystem { get; set; } = false;
         public string CategoryOfBerthLocation { get; set; } = string.Empty;
+        public bool HeavingLinesFromShore { get; set; } = false;
         public string PortFacilityNumber { get; set; } = string.Empty;
-        public string[] BollardNumber { get; set; } = new string[0];
+        public string[] BollardNumber { get; set; } = Array.Empty<string>();
         public string GLNExtension { get; set; } = string.Empty;
-        public string[] MetreMarkNumber { get; set; } = new string[0];
-        public string[] ManifoldNumber { get; set; } = new string[0];
+        public string[] MetreMarkNumber { get; set; } = Array.Empty<string>();
+        public string[] ManifoldNumber { get; set; } = Array.Empty<string>();
         public string RampNumber { get; set; } = string.Empty;
         public string LocationByText { get; set; } = string.Empty;
         public string MethodOfSecuring { get; set; } = string.Empty;
@@ -25,8 +28,12 @@ namespace S1XViewer.Types.Features
         public string TerminalIdentifier { get; set; } = string.Empty;
 
         // v2.0 attributes
-        public string LocationMaritimeResourceName { get; set; } = string.Empty;
-        public string InteroperabilityIdentifier { get; set; } = string.Empty;
+        public float SafeWorkingLoad { get; set; } = 0.0f;
+        public string ShorePowerDescription { get; set; } = string.Empty;
+        public string[] CategoryOfFrequency { get; set; } = Array.Empty<string>();
+        public string[] CategoryOfVoltage { get; set; } = Array.Empty<string>();
+        public string[] CategoryOfPlug { get; set; } = Array.Empty<string>();
+        public string[] CategoryOfCargo { get; set; } = Array.Empty<string>();
 
         /// <summary>
         /// 
@@ -47,25 +54,35 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
                 LocationMaritimeResourceName = LocationMaritimeResourceName,
                 GlobalLocationNumber = GlobalLocationNumber,
-                InteroperabilityIdentifier = InteroperabilityIdentifier,
-                Geometry = Geometry,
-                Links = Links == null
-                    ? Array.Empty<ILink>()
-                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink),
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 AvailableBerthingLength = AvailableBerthingLength,
                 BollardDescription = BollardDescription,
+                SafeWorkingLoad = SafeWorkingLoad,
                 BollardNumber = BollardNumber,
                 BollardPull = BollardPull,
                 MinimumBerthDepth = MinimumBerthDepth,
                 Elevation = Elevation,
                 CategoryOfBerthLocation = CategoryOfBerthLocation,
+                HeavingLinesFromShore = HeavingLinesFromShore,
                 CathodicProtectionSystem = CathodicProtectionSystem,
                 PortFacilityNumber = PortFacilityNumber,
                 GLNExtension = GLNExtension,
@@ -75,7 +92,11 @@ namespace S1XViewer.Types.Features
                 LocationByText = LocationByText,
                 MethodOfSecuring = MethodOfSecuring,
                 UNLocationCode = UNLocationCode,
-                TerminalIdentifier = TerminalIdentifier
+                TerminalIdentifier = TerminalIdentifier,
+                Geometry = Geometry,
+                Links = Links == null
+                    ? Array.Empty<ILink>()
+                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
             };
         }
 
@@ -95,32 +116,13 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
-            var locationMaritimeResourceNameNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}locationMaritimeResourceName", mgr);
-            if (locationMaritimeResourceNameNode != null && locationMaritimeResourceNameNode.HasChildNodes)
-            {
-                LocationMaritimeResourceName = locationMaritimeResourceNameNode.FirstChild?.InnerText ?? "";
-            }
-
-            var globalLocationNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}globalLocationNumber", mgr);
-            if (globalLocationNumberNode != null && globalLocationNumberNode.HasChildNodes)
-            {
-                GlobalLocationNumber = globalLocationNumberNode.FirstChild?.InnerText ?? "";
-            }
-
-            var interoperabilityIdentifierNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
-            if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
-            {
-                InteroperabilityIdentifier = interoperabilityIdentifierNode.FirstChild?.InnerText ?? "";
-            }
-
             //public float AvailableBerthingLength { get; set; } = 0.0f;
             var availableBerthingLengthNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}availableBerthingLength", mgr);
-            if (availableBerthingLengthNode != null && availableBerthingLengthNode.HasChildNodes)
+            if (availableBerthingLengthNode != null && 
+                availableBerthingLengthNode.HasChildNodes && 
+                float.TryParse(availableBerthingLengthNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float availableBerthingLengthValue))
             {
-                if (float.TryParse(availableBerthingLengthNode.FirstChild?.InnerText, out float availableBerthingLengthValue))
-                {
-                    AvailableBerthingLength = availableBerthingLengthValue;
-                }
+                AvailableBerthingLength = availableBerthingLengthValue;
             }
 
             //public string BollardDescription { get; set; } = string.Empty;
@@ -130,44 +132,49 @@ namespace S1XViewer.Types.Features
                 BollardDescription = bollardDescriptionNode.FirstChild?.InnerText ?? string.Empty;
             }
 
+            //SafeWorkingLoad
+            var safeWorkingLoadNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}safeWorkingLoad", mgr);
+            if (safeWorkingLoadNode != null && 
+                safeWorkingLoadNode.HasChildNodes &&
+                float.TryParse(safeWorkingLoadNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float safeWorkingLoadNodeValue))
+            {
+                SafeWorkingLoad = safeWorkingLoadNodeValue;
+            }
+
             //public float BollardPull { get; set; } = 0.0f;
             var bollardPullNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}bollardPull", mgr);
-            if (bollardPullNode != null && bollardPullNode.HasChildNodes)
+            if (bollardPullNode != null && 
+                bollardPullNode.HasChildNodes &&
+                float.TryParse(bollardPullNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float bollardPullNodeValue))
             {
-                if (float.TryParse(bollardPullNode.FirstChild?.InnerText, out float bollardPullNodeValue))
-                {
-                    BollardPull = bollardPullNodeValue;
-                }
+                BollardPull = bollardPullNodeValue;
             }
 
             //public float MinimumBerthDepth { get; set; } = 0.0f;
             var minimumBerthDepthNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}minimumBerthDepth", mgr);
-            if (minimumBerthDepthNode != null && minimumBerthDepthNode.HasChildNodes)
+            if (minimumBerthDepthNode != null && 
+                minimumBerthDepthNode.HasChildNodes &&
+                float.TryParse(minimumBerthDepthNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float minimumBerthDepthNodeValue))
             {
-                if (float.TryParse(minimumBerthDepthNode.FirstChild?.InnerText, out float minimumBerthDepthValue))
-                {
-                    MinimumBerthDepth = minimumBerthDepthValue;
-                }
+                MinimumBerthDepth = minimumBerthDepthNodeValue;
             }
 
             //public float Elevation { get; set; } = 0.0f;
             var elevationNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}elevation", mgr);
-            if (elevationNode != null && elevationNode.HasChildNodes)
+            if (elevationNode != null &&
+                elevationNode.HasChildNodes && 
+                float.TryParse(elevationNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float elevationNodeValue))
             {
-                if (float.TryParse(elevationNode.FirstChild?.InnerText, out float elevationNodeValue))
-                {
-                    Elevation = elevationNodeValue;
-                }
+                Elevation = elevationNodeValue;
             }
 
             //public bool CathodicProtectionSystem { get; set; } = false;
             var cathodicProtectionSystemNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}cathodicProtectionSystem", mgr);
-            if (cathodicProtectionSystemNode != null && cathodicProtectionSystemNode.HasChildNodes)
+            if (cathodicProtectionSystemNode != null && 
+                cathodicProtectionSystemNode.HasChildNodes && 
+                bool.TryParse(cathodicProtectionSystemNode.FirstChild?.InnerText, out bool cathodicProtectionSystemValue))
             {
-                if (bool.TryParse(cathodicProtectionSystemNode.FirstChild?.InnerText, out bool cathodicProtectionSystemValue))
-                {
-                    CathodicProtectionSystem = cathodicProtectionSystemValue;
-                }
+                CathodicProtectionSystem = cathodicProtectionSystemValue;
             }
 
             //public string CategoryOfBerthLocation { get; set; } = string.Empty;
@@ -175,6 +182,15 @@ namespace S1XViewer.Types.Features
             if (categoryOfBerthLocationNode != null && categoryOfBerthLocationNode.HasChildNodes)
             {
                 CategoryOfBerthLocation = categoryOfBerthLocationNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            // HeavingLinesFromShore
+            var heavingLinesFromShoreNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}heavingLinesFromShore", mgr);
+            if (heavingLinesFromShoreNode != null &&
+                heavingLinesFromShoreNode.HasChildNodes &&
+                bool.TryParse(heavingLinesFromShoreNode.FirstChild?.InnerText, out bool heavingLinesFromShoreValue))
+            {
+                HeavingLinesFromShore = heavingLinesFromShoreValue;
             }
 
             //public string PortFacilityNumber { get; set; } = string.Empty;
@@ -188,17 +204,19 @@ namespace S1XViewer.Types.Features
             var bollardNumberNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}bollardNumber", mgr);
             if (bollardNumberNodes != null && bollardNumberNodes.Count > 0)
             {
-                var bollardNumbers = new List<string>();
+                var items = new List<string>();
                 foreach (XmlNode bollardNumberNode in bollardNumberNodes)
                 {
-                    if (bollardNumberNode != null && bollardNumberNode.HasChildNodes && String.IsNullOrEmpty(bollardNumberNode.FirstChild?.InnerText) == false)
+                    if (bollardNumberNode != null && 
+                        bollardNumberNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(bollardNumberNode.FirstChild?.InnerText))
                     {
-                        bollardNumbers.Add(bollardNumberNode.FirstChild?.InnerText ?? string.Empty);
+                        items.Add(bollardNumberNode.FirstChild?.InnerText ?? string.Empty);
                     }
                 }
 
-                bollardNumbers.Sort();
-                BollardNumber = bollardNumbers.ToArray();
+                items.Sort();
+                BollardNumber = items.ToArray();
             }
 
             //public string GLNExtension { get; set; } = string.Empty;
@@ -276,6 +294,103 @@ namespace S1XViewer.Types.Features
             {
                 TerminalIdentifier = terminalIdentifierNode.FirstChild?.InnerText ?? string.Empty;
             }
+
+            //public string ShorePowerDescription { get; set; } = string.Empty;
+            var shorePowerDescriptionNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}shorePowerDescription", mgr);
+            if (shorePowerDescriptionNode != null && shorePowerDescriptionNode.HasChildNodes)
+            {
+                ShorePowerDescription = shorePowerDescriptionNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            //public string[] CategoryOfFrequency { get; set; } = Array.Empty<string>();
+            var categoryOfFrequencyNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfFrequency", mgr);
+            if (categoryOfFrequencyNodes != null && categoryOfFrequencyNodes.Count > 0)
+            {
+                var items = new List<string>();
+                foreach (XmlNode categoryOfFrequencyNode in categoryOfFrequencyNodes)
+                {
+                    if (categoryOfFrequencyNode != null && 
+                        categoryOfFrequencyNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(categoryOfFrequencyNode.FirstChild?.InnerText))
+                    {
+                        items.Add(categoryOfFrequencyNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+
+                items.Sort();
+                CategoryOfFrequency = items.ToArray();
+            }
+
+            //public string[] CategoryOfVoltage { get; set; } = Array.Empty<string>();
+            var categoryOfVoltageNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfVoltage", mgr);
+            if (categoryOfVoltageNodes != null && categoryOfVoltageNodes.Count > 0)
+            {
+                var items = new List<string>();
+                foreach (XmlNode categoryOfVoltageNode in categoryOfVoltageNodes)
+                {
+                    if (categoryOfVoltageNode != null && 
+                        categoryOfVoltageNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(categoryOfVoltageNode.FirstChild?.InnerText))
+                    {
+                        items.Add(categoryOfVoltageNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+
+                items.Sort();
+                CategoryOfVoltage = items.ToArray();
+            }
+
+            //public string[] CategoryOfPlug { get; set; } = Array.Empty<string>();
+            var categoryOfPlugNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfPlug", mgr);
+            if (categoryOfPlugNodes != null && categoryOfPlugNodes.Count > 0)
+            {
+                var items = new List<string>();
+                foreach (XmlNode categoryOfPlugNode in categoryOfPlugNodes)
+                {
+                    if (categoryOfPlugNode != null && 
+                        categoryOfPlugNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(categoryOfPlugNode.FirstChild?.InnerText))
+                    {
+                        items.Add(categoryOfPlugNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+
+                items.Sort();
+                CategoryOfPlug = items.ToArray();
+            }
+
+            //public string[] CategoryOfCargo { get; set; } = Array.Empty<string>();
+            var categoryOfCargoNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfCargo", mgr);
+            if (categoryOfCargoNodes != null && categoryOfCargoNodes.Count > 0)
+            {
+                var items = new List<string>();
+                foreach (XmlNode categoryOfCargoNode in categoryOfCargoNodes)
+                {
+                    if (categoryOfCargoNode != null && 
+                        categoryOfCargoNode.HasChildNodes && 
+                        !String.IsNullOrEmpty(categoryOfCargoNode.FirstChild?.InnerText))
+                    {
+                        items.Add(categoryOfCargoNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+
+                items.Sort();
+                CategoryOfCargo = items.ToArray();
+            }
+
+            //var linkNodes = node.FirstChild?.SelectNodes("*[boolean(@xlink:href)]", mgr);
+            //if (linkNodes != null && linkNodes.Count > 0)
+            //{
+            //    var links = new List<Link>();
+            //    foreach (XmlNode linkNode in linkNodes)
+            //    {
+            //        var newLink = new Link();
+            //        newLink.FromXml(linkNode, mgr);
+            //        links.Add(newLink);
+            //    }
+
+            //    Links = links.ToArray();
+            //}
 
             return this;
         }

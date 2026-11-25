@@ -1,16 +1,15 @@
 ﻿using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
+using S1XViewer.Types.Links;
+using System.Globalization;
+using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
     public class Bollard : HarbourPhysicalInfrastructure, IBollard, IS131Feature
     {
-        public string Height { get; set; } = string.Empty;
-        public string VerticalLength { get; set; } = string.Empty;
-
-        // v2.0 attributes
-        public string LocationMaritimeResourceName { get; set; } = string.Empty;
-        public string InteroperabilityIdentifier { get; set; } = string.Empty;
+        public float Height { get; set; } = 0.0f;
+        public float VerticalLength { get; set; } = 0.0f;
 
         /// <summary>
         /// 
@@ -31,20 +30,32 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<DateRange>()
                     : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
                 SourceIndication = SourceIndication == null
-                    ? new SourceIndication()
-                    : SourceIndication.DeepClone() as ISourceIndication,
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
                 TextContent = TextContent == null
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
                 LocationMaritimeResourceName = LocationMaritimeResourceName,
                 GlobalLocationNumber = GlobalLocationNumber,
-                InteroperabilityIdentifier = InteroperabilityIdentifier,
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 Height = Height,
                 VerticalLength = VerticalLength,
                 Geometry = Geometry,
                 Links = Links == null
                     ? Array.Empty<ILink>()
-                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink),
+                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
             };
         }
 
@@ -65,35 +76,35 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
-            var locationMaritimeResourceNameNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}locationMaritimeResourceName", mgr);
-            if (locationMaritimeResourceNameNode != null && locationMaritimeResourceNameNode.HasChildNodes)
-            {
-                LocationMaritimeResourceName = locationMaritimeResourceNameNode.FirstChild?.InnerText ?? "";
-            }
-
-            var globalLocationNumberNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}globalLocationNumber", mgr);
-            if (globalLocationNumberNode != null && globalLocationNumberNode.HasChildNodes)
-            {
-                GlobalLocationNumber = globalLocationNumberNode.FirstChild?.InnerText ?? "";
-            }
-
-            var interoperabilityIdentifierNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
-            if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
-            {
-                InteroperabilityIdentifier = interoperabilityIdentifierNode.FirstChild?.InnerText ?? "";
-            }
-
             var heightNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}height", mgr);
-            if (heightNode != null && heightNode.HasChildNodes)
+            if (heightNode != null && 
+                heightNode.HasChildNodes &&
+                float.TryParse(heightNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float heightValue))
             {
-                Height = heightNode.FirstChild?.InnerText ?? string.Empty;
+                Height = heightValue;
             }
 
             var verticalLengthNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}verticalLength", mgr);
-            if (verticalLengthNode != null && verticalLengthNode.HasChildNodes)
+            if (verticalLengthNode != null && 
+                verticalLengthNode.HasChildNodes &&
+                float.TryParse(verticalLengthNode.FirstChild?.InnerText, NumberStyles.Float, new CultureInfo("en-US"), out float verticalLengthValue))
             {
-                VerticalLength = verticalLengthNode.FirstChild?.InnerText ?? string.Empty;
+                VerticalLength = verticalLengthValue;
             }
+
+            //var linkNodes = node.FirstChild?.SelectNodes("*[boolean(@xlink:href)]", mgr);
+            //if (linkNodes != null && linkNodes.Count > 0)
+            //{
+            //    var links = new List<Link>();
+            //    foreach (XmlNode linkNode in linkNodes)
+            //    {
+            //        var newLink = new Link();
+            //        newLink.FromXml(linkNode, mgr);
+            //        links.Add(newLink);
+            //    }
+
+            //    Links = links.ToArray();
+            //}
 
             return this;
         }

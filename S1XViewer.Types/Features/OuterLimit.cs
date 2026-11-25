@@ -1,10 +1,11 @@
 ﻿using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
+using S1XViewer.Types.Links;
 using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
-    public class OuterLimit : Layout, IOuterLimit
+    public class OuterLimit : Layout, IOuterLimit, IS131Feature
     {
         public ILimitsDescription LimitsDescription { get; set; } = new LimitsDescription();
         public IMarkedBy[] MarkedBy { get; set; } = Array.Empty<MarkedBy>();
@@ -21,12 +22,46 @@ namespace S1XViewer.Types.Features
         {
             return new OuterLimit()
             {
+                FeatureName = FeatureName == null
+                    ? new[] { new FeatureName() }
+                    : Array.ConvertAll(FeatureName, fn => fn.DeepClone() as IFeatureName),
+                FixedDateRange = FixedDateRange == null
+                    ? new DateRange()
+                    : FixedDateRange.DeepClone() as IDateRange,
+                Id = Id,
+                PeriodicDateRange = PeriodicDateRange == null
+                    ? Array.Empty<DateRange>()
+                    : Array.ConvertAll(PeriodicDateRange, p => p.DeepClone() as IDateRange),
+                SourceIndication = SourceIndication == null
+                    ? Array.Empty<SourceIndication>()
+                    : Array.ConvertAll(SourceIndication, p => p.DeepClone() as ISourceIndication),
+                TextContent = TextContent == null
+                    ? Array.Empty<TextContent>()
+                    : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
+                RxnCode = RxnCode == null
+                    ? Array.Empty<RxnCode>()
+                    : Array.ConvertAll(RxnCode, fn => fn.DeepClone() as IRxnCode),
+                Graphic = Graphic == null
+                    ? new Graphic[0]
+                    : Array.ConvertAll(Graphic, fn => fn.DeepClone() as IGraphic),
+                ScaleMinimum = ScaleMinimum,
+                Source = Source,
+                SourceType = SourceType,
+                ReportedDate = ReportedDate,
+                LocationMaritimeResourceName = LocationMaritimeResourceName,
+                GlobalLocationNumber = GlobalLocationNumber,
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 LimitsDescription = LimitsDescription == null ? new LimitsDescription() : LimitsDescription.DeepClone() as ILimitsDescription,
                 MarkedBy = MarkedBy == null ? Array.Empty<MarkedBy>() : Array.ConvertAll(MarkedBy, m => m),
                 LandmarkDescription = LandmarkDescription == null ? Array.Empty<LandmarkDescription>() : Array.ConvertAll(LandmarkDescription, l => l.DeepClone() as ILandmarkDescription),
                 OffShoreMarkDescription = OffShoreMarkDescription == null ? Array.Empty<OffShoreMarkDescription>() : Array.ConvertAll(OffShoreMarkDescription, l => l.DeepClone() as IOffShoreMarkDescription),
                 MajorLightDescription = MajorLightDescription == null ? Array.Empty<MajorLightDescription>() : Array.ConvertAll(MajorLightDescription, l => l.DeepClone() as IMajorLightDescription),
                 UsefulMarkDescription = UsefulMarkDescription == null ? Array.Empty<UsefulMarkDescription>() : Array.ConvertAll(UsefulMarkDescription, l => l.DeepClone() as IUsefulMarkDescription),
+                Links = Links == null
+                    ? Array.Empty<Link>()
+                    : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
             };
         }
 

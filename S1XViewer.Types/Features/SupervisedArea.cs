@@ -2,7 +2,7 @@
 
 namespace S1XViewer.Types.Features
 {
-    public abstract class SupervisedArea : OrganisationContactArea, ISupervisedArea
+    public abstract class SupervisedArea : OrganizationContactArea, ISupervisedArea
     {
         
     }

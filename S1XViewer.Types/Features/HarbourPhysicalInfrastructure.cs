@@ -3,14 +3,12 @@ using Esri.ArcGISRuntime.Geometry;
 using Esri.ArcGISRuntime.Symbology;
 using S1XViewer.Types.Interfaces;
 using System.IO;
-using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
     public abstract class HarbourPhysicalInfrastructure : SupervisedArea, IHarbourPhysicalInfrastructure, IS131Feature
     {
         public float VerticalClearance { get; set; } = 0.0f;
-
  
         /// <summary>
         /// 

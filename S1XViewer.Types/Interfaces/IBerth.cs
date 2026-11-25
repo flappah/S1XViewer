@@ -7,6 +7,7 @@
         string[] BollardNumber { get; set; }
         float BollardPull { get; set; }
         string CategoryOfBerthLocation { get; set; }
+        bool HeavingLinesFromShore { get; set; }
         bool CathodicProtectionSystem { get; set; }
         float Elevation { get; set; }
         string GLNExtension { get; set; }
@@ -19,9 +20,5 @@
         string RampNumber { get; set; }
         string TerminalIdentifier { get; set; }
         string UNLocationCode { get; set; }
-
-        string LocationMaritimeResourceName { get; set; }
-        string GlobalLocationNumber { get; set; }
-        string InteroperabilityIdentifier { get; set; } 
     }
 }
