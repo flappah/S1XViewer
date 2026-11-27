@@ -1,7 +1,9 @@
-﻿using GeoAPI.CoordinateSystems.Transformations;
+﻿using Esri.ArcGISRuntime.Geometry;
 using GeoAPI.CoordinateSystems;
-using ProjNet.CoordinateSystems.Transformations;
+using GeoAPI.CoordinateSystems.Transformations;
+using GeoAPI.Geometries;
 using ProjNet.CoordinateSystems;
+using ProjNet.CoordinateSystems.Transformations;
 using S1XViewer.Base;
 using S1XViewer.Model.Interfaces;
 using S1XViewer.Storage.Interfaces;
@@ -9,12 +11,6 @@ using S1XViewer.Types.Interfaces;
 using System.Reflection;
 using System.Xml;
 using System.Xml.XPath;
-using GeoAPI.Geometries;
-using Esri.ArcGISRuntime.Geometry;
-using System.Globalization;
-using System.Windows.Media.Animation;
-using System.Runtime.InteropServices;
-using Microsoft.Isam.Esent.Interop;
 
 namespace S1XViewer.Model
 {
@@ -30,7 +26,7 @@ namespace S1XViewer.Model
         /// </summary>
         /// <param name="node">start node to look in</param>
         /// <returns>string representing the coordinate reference system</returns>
-        protected string GetSrsName(XmlNode node)
+        protected string GetSrsId(XmlNode node)
         {
             string defaultCRSString;
             var srsNode = node.SelectSingleNode("//*[@srsName]");
@@ -47,12 +43,65 @@ namespace S1XViewer.Model
                 defaultCRSString = _optionsStorage.Retrieve("comboBoxCRS");
             }
 
-            if (String.IsNullOrEmpty(defaultCRSString) == true || defaultCRSString.IsNumeric() == false)
+            if (String.IsNullOrEmpty(defaultCRSString) || !defaultCRSString.IsNumeric())
             {
                 defaultCRSString = "4326"; // wgs84 is default
             }
 
             return defaultCRSString;
+        }
+
+        /// <summary>
+        ///     Retrieves the srsName as an integer from somewhere in the Xmldocument and makes sure it is a numerical value
+        /// </summary>
+        /// <param name="node"></param>
+        /// <returns></returns>
+        protected int GetSrsIdAsInt(XmlNode node)
+        {
+            string srsId = GetSrsId(node);
+            if (int.TryParse(srsId, out int crsId))
+            {
+                return crsId;
+            }
+            return 4326; // wgs84 is default
+        }
+
+        /// <summary>
+        ///     Returns true if the srsName is fully qualified, i.e. urn:ogc:def:crs:EPSG::4326 or http://www.opengis.net/def/crs/EPSG/0/4326
+        /// </summary>
+        /// <param name="node"></param>
+        /// <returns></returns>
+        protected static bool IsSrsNameFullyQualified(XmlNode node)
+        {
+            var srsNode = node.SelectSingleNode("//*[@srsName]");
+            if (srsNode != null && srsNode.Attributes != null && srsNode.Attributes["srsName"] != null)
+            {
+                var defaultCRSString = srsNode.Attributes["srsName"]?.InnerText ?? "";
+                if (defaultCRSString.Contains(':'))
+                {
+                    //urn:ogc:def:crs:EPSG::4326
+                    var stringParts = defaultCRSString.Split(':');
+                    if (stringParts.Contains("def") && stringParts.Contains("crs") && stringParts.Contains("EPSG"))
+                    {
+                        return true;
+                    }
+                }
+                else if (defaultCRSString.Contains('/'))
+                {
+                    //http://www.opengis.net/def/crs/EPSG/0/4326
+                    var stringParts = defaultCRSString.Split('/');
+                    if (stringParts.Contains("def") && stringParts.Contains("crs") && stringParts.Contains("EPSG"))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            else
+            {
+                return false;   
+            }
         }
 
         /// <summary>

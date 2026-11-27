@@ -101,14 +101,17 @@ namespace S1XViewer.Model
 
             XmlNamespaceManager nsmgr = GetAllNamespaces(xmlDocument);
 
+            bool invertLonLat = IsSrsNameFullyQualified(xmlDocument.DocumentElement);
             string invertLonLatString = _optionsStorage.Retrieve("checkBoxInvertLonLat");
-            if (!bool.TryParse(invertLonLatString, out bool invertLonLat))
+            if (!String.IsNullOrEmpty(invertLonLatString) &&
+                bool.TryParse(invertLonLatString, out bool invertLonLatValue) &&
+                invertLonLatValue != invertLonLat)
             {
-                invertLonLat = false;
+                invertLonLat = invertLonLatValue;
             }
             _geometryBuilderFactory.InvertLonLat = invertLonLat;
 
-            string horizontalCRS = GetSrsName(xmlDocument.DocumentElement);
+            string horizontalCRS = GetSrsId(xmlDocument.DocumentElement);
             string utmZone = "";
             if (int.TryParse(horizontalCRS, out int horizontalCRSValue))
             {

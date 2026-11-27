@@ -50,7 +50,7 @@ namespace S1XViewer.Model
                 {
                     foreach(XmlAttribute attr in xmlDocument.DocumentElement.Attributes)
                     {
-                        if (attr.Name.Equals("xmlns:S128"))
+                        if (attr.Name.Equals($"xmlns:{s12xTypeString.ToUpper()}"))
                         {
                             version = attr.Value.LastPart("/").ToString();
                             if (version.Equals("1.0"))

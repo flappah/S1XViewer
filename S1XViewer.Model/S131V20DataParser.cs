@@ -6,7 +6,7 @@ using System.Xml;
 
 namespace S1XViewer.Model
 {
-    public class S131V20DataParser : DataParserBase, IS131DataParser
+    public class S131V20DataParser : DataParserBase, IS131V20DataParser
     {
         public delegate void ProgressFunction(double percentage);
         public override event IDataParser.ProgressFunction? Progress;
@@ -27,24 +27,24 @@ namespace S1XViewer.Model
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="memberNodes"></param>
+        /// <param name="membersNode"></param>
         /// <param name="nsmgr"></param>
         /// <param name="invertLonLat"></param>
         /// <returns></returns>
-        private (List<IGeoFeature> geoFeatures, List<IMetaFeature> metaFeatures, List<IInformationFeature> informationFeatures) RetrieveFeaturesFromXml(XmlNodeList? memberNodes, XmlNamespaceManager nsmgr, bool invertLonLat)
+        private (List<IGeoFeature> geoFeatures, List<IMetaFeature> metaFeatures, List<IInformationFeature> informationFeatures) RetrieveFeaturesFromXml(XmlNode membersNode, XmlNamespaceManager nsmgr, bool invertLonLat)
         {
             var geoFeatures = new List<IGeoFeature>();
             var metaFeatures = new List<IMetaFeature>();
             var informationFeatures = new List<IInformationFeature>();
 
-            if (memberNodes != null && memberNodes.Count > 0 && memberNodes[0].OwnerDocument != null && memberNodes[0].OwnerDocument.DocumentElement != null)
+            if (membersNode != null && membersNode.HasChildNodes)
             {
                 _geometryBuilderFactory.InvertLonLat = invertLonLat;
 
-                var nsMgr = new XmlNamespaceManager(memberNodes[0].OwnerDocument?.NameTable);
-                if (memberNodes[0] != null)
+                var nsMgr = new XmlNamespaceManager(membersNode.OwnerDocument?.NameTable);
+                if (membersNode != null)
                 {
-                    foreach (XmlAttribute attr in memberNodes[0].OwnerDocument.DocumentElement.Attributes)
+                    foreach (XmlAttribute attr in membersNode.OwnerDocument.DocumentElement.Attributes)
                     {
                         if (attr.Name == "xmlns")
                         {
@@ -53,69 +53,53 @@ namespace S1XViewer.Model
                         }
                         else if (attr.Name.StartsWith("xmlns:"))
                         {
-                            var prefix = attr.LocalName; // e.g. "S122" instead of "xmlns:S122"
+                            var prefix = attr.LocalName; // e.g. "S131" instead of "xmlns:S131"
                             nsMgr.AddNamespace(prefix, attr.Value);
                         }
                     }
                 }
 
                 short i = 0;
-                int max = 0;
-                foreach (XmlNode memberNode in memberNodes)
-                {
-                    max += memberNode.ChildNodes.Count;
-                }
+                int max = membersNode?.ChildNodes.Count ?? 0;
 
-                foreach (XmlNode memberNode in memberNodes)
+                foreach (XmlNode featureNode in membersNode.ChildNodes)
                 {
-                    foreach (XmlNode featureNode in memberNode.ChildNodes)
+                    var percentage = ((double)i++ / (double)max) * 100.0;
+                    Progress?.Invoke(percentage);
+
+                    IFeature? feature = _featureFactory.FromXml(featureNode, nsmgr, false, "S131")?.DeepClone();
+                    if (feature != null)
                     {
-                        var percentage = ((double)i++ / (double)max) * 100.0;
-                        Progress?.Invoke(percentage);
-
-                        IFeature? feature = _featureFactory.FromXml(featureNode, nsmgr, false, "S131")?.DeepClone();
-                        if (feature != null)
+                        if (feature is IGeoFeature geoFeature && featureNode.HasChildNodes)
                         {
-                            if (feature is IGeoFeature geoFeature && featureNode.HasChildNodes)
+                            var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
+                            if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
+                            {
+                                geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
+                            }
+
+                            geoFeatures.Add(geoFeature);
+                        }
+                        else
+                        {
+                            if (feature is IMetaFeature metaFeature && featureNode.HasChildNodes)
                             {
                                 var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
-                                if (geometryOfMemberNode == null)
-                                {
-                                    geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
-                                }
-
                                 if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                                 {
-                                    geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
+                                    metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
                                 }
 
-                                geoFeatures.Add(geoFeature);
+                                metaFeatures.Add(metaFeature);
                             }
-                            else
+                            else if (feature is IInformationFeature informationFeature && featureNode.HasChildNodes)
                             {
-                                if (feature is IMetaFeature metaFeature && featureNode.HasChildNodes)
-                                {
-                                    var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
-                                    if (geometryOfMemberNode == null)
-                                    {
-                                        geometryOfMemberNode = memberNode.FirstChild?.SelectSingleNode("geometry");
-                                    }
-
-                                    if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
-                                    {
-                                        metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
-                                    }
-
-                                    metaFeatures.Add(metaFeature);
-                                }
-                                else if (feature is IInformationFeature informationFeature && featureNode.HasChildNodes)
-                                {
-                                    informationFeatures.Add(informationFeature);
-                                }
+                                informationFeatures.Add(informationFeature);
                             }
                         }
                     }
                 }
+
             }
 
             return (geoFeatures, metaFeatures, informationFeatures);
@@ -140,16 +124,19 @@ namespace S1XViewer.Model
                 RawXmlData = xmlDocument
             };
 
-            XmlNamespaceManager nsmgr = GetAllNamespaces(xmlDocument);
+            XmlNamespaceManager nsManager = GetAllNamespaces(xmlDocument);
 
+            bool invertLonLat = IsSrsNameFullyQualified(xmlDocument.DocumentElement) ;
             string invertLonLatString = _optionsStorage.Retrieve("checkBoxInvertLonLat");
-            if (!bool.TryParse(invertLonLatString, out bool invertLonLat))
+            if (!String.IsNullOrEmpty(invertLonLatString) && 
+                bool.TryParse(invertLonLatString, out bool invertLonLatValue) &&
+                invertLonLatValue != invertLonLat)
             {
-                invertLonLat = false;
+                invertLonLat = invertLonLatValue;
             }
             _geometryBuilderFactory.InvertLonLat = invertLonLat;
 
-            var defaultCRSString = GetSrsName(xmlDocument.DocumentElement);
+            string defaultCRSString = GetSrsId(xmlDocument.DocumentElement);
             _geometryBuilderFactory.DefaultCRS = defaultCRSString;
             dataPackage.DefaultCRS = int.Parse(defaultCRSString);
 
@@ -157,7 +144,7 @@ namespace S1XViewer.Model
             var boundingBoxNodes = xmlDocument.GetElementsByTagName("gml:boundedBy");
             if (boundingBoxNodes != null && boundingBoxNodes.Count > 0 && boundingBoxNodes[0].HasChildNodes)
             {
-                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0].FirstChild, nsmgr);
+                dataPackage.BoundingBox = _geometryBuilderFactory.Create(boundingBoxNodes[0].FirstChild, nsManager);
                 invertLonLat = _geometryBuilderFactory.InvertLonLat;
             }
 
@@ -168,13 +155,16 @@ namespace S1XViewer.Model
 
             await Task.Run(() =>
             {
-                XmlNodeList? memberNodes = xmlDocument.DocumentElement.SelectNodes("member", nsmgr);
-                (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);
-
-                if (!invertLonLat && IsAnyPositionInverted(geoFeatures, metaFeatures))
+                XmlNode membersNode = xmlDocument.DocumentElement.SelectSingleNode("S131:members", nsManager);
+                if (membersNode != null)
                 {
-                    invertLonLat = true;
-                    (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(memberNodes, nsmgr, invertLonLat);
+                    (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(membersNode, nsManager, invertLonLat);
+
+                    if (!invertLonLat && IsAnyPositionInverted(geoFeatures, metaFeatures))
+                    {
+                        invertLonLat = true;
+                        (geoFeatures, metaFeatures, informationFeatures) = RetrieveFeaturesFromXml(membersNode, nsManager, invertLonLat);
+                    }
                 }
 
                 Progress?.Invoke(0);
