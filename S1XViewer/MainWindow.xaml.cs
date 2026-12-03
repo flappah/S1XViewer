@@ -1408,11 +1408,7 @@ namespace S1XViewer
                 short dataCodingFormat = productSupport.GetDataCodingFormat(fileName);
                 if (String.IsNullOrEmpty(version))
                 {
-                    var productVersion = productSupport.GetProductVersion(fileName).Replace(",", ".");
-                    if (!String.IsNullOrEmpty(productVersion) && !productVersion.Equals("1.0"))
-                    {
-                        version = productVersion.Replace(".", "");
-                   }
+                    version = productSupport.GetProductVersion(fileName).Replace(",", ".");
                 }
 
                 var splittedVersion = version.Split('.', StringSplitOptions.RemoveEmptyEntries);
