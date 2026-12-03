@@ -28,10 +28,10 @@ namespace S1XViewer.Model
         /// 
         /// </summary>
         /// <param name="membersNode"></param>
-        /// <param name="nsmgr"></param>
+        /// <param name="nsManager"></param>
         /// <param name="invertLonLat"></param>
         /// <returns></returns>
-        private (List<IGeoFeature> geoFeatures, List<IMetaFeature> metaFeatures, List<IInformationFeature> informationFeatures) RetrieveFeaturesFromXml(XmlNode membersNode, XmlNamespaceManager nsmgr, bool invertLonLat)
+        private (List<IGeoFeature> geoFeatures, List<IMetaFeature> metaFeatures, List<IInformationFeature> informationFeatures) RetrieveFeaturesFromXml(XmlNode membersNode, XmlNamespaceManager nsManager, bool invertLonLat)
         {
             var geoFeatures = new List<IGeoFeature>();
             var metaFeatures = new List<IMetaFeature>();
@@ -67,15 +67,15 @@ namespace S1XViewer.Model
                     var percentage = ((double)i++ / (double)max) * 100.0;
                     Progress?.Invoke(percentage);
 
-                    IFeature? feature = _featureFactory.FromXml(featureNode, nsmgr, false, "S131")?.DeepClone();
+                    IFeature? feature = _featureFactory.FromXml(featureNode, nsManager, false, "S131")?.DeepClone();
                     if (feature != null)
                     {
                         if (feature is IGeoFeature geoFeature && featureNode.HasChildNodes)
                         {
-                            var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
+                            var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsManager);
                             if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                             {
-                                geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
+                                geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsManager);
                             }
 
                             geoFeatures.Add(geoFeature);
@@ -84,10 +84,10 @@ namespace S1XViewer.Model
                         {
                             if (feature is IMetaFeature metaFeature && featureNode.HasChildNodes)
                             {
-                                var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsmgr);
+                                var geometryOfMemberNode = featureNode.SelectSingleNode("S131:geometry", nsManager);
                                 if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                                 {
-                                    metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
+                                    metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsManager);
                                 }
 
                                 metaFeatures.Add(metaFeature);
@@ -199,6 +199,25 @@ namespace S1XViewer.Model
         /// <summary>
         /// 
         /// </summary>
+        /// <param name="hdf5FileName"></param>
+        /// <param name="selectedDateTime"></param>
+        /// <returns></returns>
+        /// <exception cref="NotImplementedException"></exception>
+        public override async Task<IS1xxDataPackage> ParseAsync(string hdf5FileName, DateTime? selectedDateTime)
+        {
+            return new S131DataPackage
+            {
+                Type = S1xxTypes.Null,
+                RawXmlData = null,
+                GeoFeatures = Array.Empty<IGeoFeature>(),
+                MetaFeatures = Array.Empty<IMetaFeature>(),
+                InformationFeatures = Array.Empty<IInformationFeature>()
+            };
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
         /// <param name="xmlDocument"></param>
         /// <returns></returns>
         /// <exception cref="ArgumentNullException"></exception>
@@ -215,25 +234,6 @@ namespace S1XViewer.Model
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
         public override IS1xxDataPackage Parse(string hdf5FileName, DateTime? selectedDateTime)
-        {
-            return new S131DataPackage
-            {
-                Type = S1xxTypes.Null,
-                RawXmlData = null,
-                GeoFeatures = Array.Empty<IGeoFeature>(),
-                MetaFeatures = Array.Empty<IMetaFeature>(),
-                InformationFeatures = Array.Empty<IInformationFeature>()
-            };
-        }
-
-        /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="hdf5FileName"></param>
-        /// <param name="selectedDateTime"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public override async Task<IS1xxDataPackage> ParseAsync(string hdf5FileName, DateTime? selectedDateTime)
         {
             return new S131DataPackage
             {

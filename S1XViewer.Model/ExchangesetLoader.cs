@@ -2,7 +2,6 @@
 using S1XViewer.Base.Interfaces;
 using S1XViewer.Model.Interfaces;
 using S1XViewer.Types;
-using System.Collections.Generic;
 using System.Xml;
 
 namespace S1XViewer.Model

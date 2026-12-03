@@ -1,5 +1,4 @@
 ﻿using HDF5CSharp.DataTypes;
-using NetTopologySuite.Algorithm;
 using OSGeo.GDAL;
 using OSGeo.OSR;
 using S1XViewer.Base;
@@ -169,7 +168,7 @@ namespace S1XViewer.Model
             if (horizontalCRS <= 0)
             {
                 string defaultCRSString = _optionsStorage.Retrieve("comboBoxCRS");
-                if (long.TryParse(defaultCRSString, out horizontalCRS) == false)
+                if (!long.TryParse(defaultCRSString, out horizontalCRS))
                 {
                     horizontalCRS = 4326; // wgs84
                 }
@@ -178,7 +177,7 @@ namespace S1XViewer.Model
             _geometryBuilderFactory.DefaultCRS = horizontalCRS.ToString();
 
             string invertLonLatString = _optionsStorage.Retrieve("checkBoxInvertLonLat");
-            if (bool.TryParse(invertLonLatString, out bool invertLonLat) == false)
+            if (!bool.TryParse(invertLonLatString, out bool invertLonLat))
             {
                 invertLonLat = false;
             }
@@ -194,7 +193,7 @@ namespace S1XViewer.Model
 
             // check position ordering lon/lat vs lat/lon
             var axisNameElement = featureElement.Children.Find(elm => elm.Name.Equals("/WaterLevel/axisNames"));
-            string[] axisNamesStrings = new string[0];
+            string[] axisNamesStrings;
             if (axisNameElement != null)
             {
                 axisNamesStrings = _datasetReader.ReadStrings(hdf5FileName, axisNameElement.Name).ToArray();
@@ -246,12 +245,10 @@ namespace S1XViewer.Model
                             nillValueHeight = heightFillValue;
                         }
                     }
-                    else if (featureMetainfoElementValue.code.Equals("waterLevelTrend"))
+                    else if (featureMetainfoElementValue.code.Equals("waterLevelTrend") && 
+                        float.TryParse(featureMetainfoElementValue.fillValue, NumberStyles.Float, new CultureInfo("en-US"), out float trendFillValue))
                     {
-                        if (float.TryParse(featureMetainfoElementValue.fillValue, NumberStyles.Float, new CultureInfo("en-US"), out float trendFillValue))
-                        {
-                            nillValueTrend = trendFillValue;
-                        }
+                        nillValueTrend = trendFillValue;
                     }
                 }
             }
@@ -299,7 +296,7 @@ namespace S1XViewer.Model
                         return;
                     }
 
-                    if (String.IsNullOrEmpty(utmZone) == false)
+                    if (!String.IsNullOrEmpty(utmZone))
                     {
                         GeoAPI.Geometries.Coordinate transformedCoordinate =
                             TransformUTMToWGS84(new GeoAPI.Geometries.Coordinate(gridOriginLongitude, gridOriginLatitude), utmZone);
@@ -371,11 +368,11 @@ namespace S1XViewer.Model
                                     }
 
                                     float value = currentDataset.values[yIdx, xIdx]; // actual data value
-                                    dataPackage.Data[yIdx, (int)xIdx / 3] = value;
+                                    dataPackage.Data[yIdx, xIdx / 3] = value;
                                 }
                                 else
                                 {
-                                    dataPackage.Data[yIdx, (int)xIdx / 3] = (float) nillValueHeight;
+                                    dataPackage.Data[yIdx, xIdx / 3] = (float) nillValueHeight;
                                 }
                             }
                         }

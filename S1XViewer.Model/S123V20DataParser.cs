@@ -28,10 +28,10 @@ namespace S1XViewer.Model
         /// 
         /// </summary>
         /// <param name="membersNode"></param>
-        /// <param name="nsmgr"></param>
+        /// <param name="nsManager"></param>
         /// <param name="invertLonLat"></param>
         /// <returns></returns>
-        private (List<IGeoFeature> geoFeatures, List<IMetaFeature> metaFeatures, List<IInformationFeature> informationFeatures) RetrieveFeaturesFromXml(XmlNode membersNode, XmlNamespaceManager nsmgr, bool invertLonLat)
+        private (List<IGeoFeature> geoFeatures, List<IMetaFeature> metaFeatures, List<IInformationFeature> informationFeatures) RetrieveFeaturesFromXml(XmlNode membersNode, XmlNamespaceManager nsManager, bool invertLonLat)
         {
             var geoFeatures = new List<IGeoFeature>();
             var metaFeatures = new List<IMetaFeature>();
@@ -67,14 +67,14 @@ namespace S1XViewer.Model
                     var percentage = ((double)i++ / (double)max) * 100.0;
                     Progress?.Invoke(percentage);
 
-                    IFeature? feature = _featureFactory.FromXml(featureNode, nsmgr, false, "S123")?.DeepClone();
+                    IFeature? feature = _featureFactory.FromXml(featureNode, nsManager, false, "S123")?.DeepClone();
                     if (feature is IGeoFeature geoFeature && featureNode.HasChildNodes)
                     {
 
-                        var geometryOfMemberNode = featureNode.SelectSingleNode("S123:geometry", nsmgr);
+                        var geometryOfMemberNode = featureNode.SelectSingleNode("S123:geometry", nsManager);
                         if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                         {
-                            geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
+                            geoFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsManager);
                         }
 
                         geoFeatures.Add(geoFeature);
@@ -83,10 +83,10 @@ namespace S1XViewer.Model
                     {
                         if (feature is IMetaFeature metaFeature && featureNode.HasChildNodes)
                         {
-                            var geometryOfMemberNode = featureNode.SelectSingleNode("S123:geometry", nsmgr);
+                            var geometryOfMemberNode = featureNode.SelectSingleNode("S123:geometry", nsManager);
                             if (geometryOfMemberNode != null && geometryOfMemberNode.HasChildNodes)
                             {
-                                metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsmgr);
+                                metaFeature.Geometry = _geometryBuilderFactory.Create(geometryOfMemberNode.ChildNodes[0], nsManager);
                             }
 
                             metaFeatures.Add(metaFeature);
@@ -194,16 +194,6 @@ namespace S1XViewer.Model
         }
 
         /// <summary>
-        ///     Parses specified XMLDocument
-        /// </summary>
-        /// <param name="xmlDocument">XmlDocument</param>
-        /// <returns>IS1xxDataPackage</returns>
-        public override IS1xxDataPackage Parse(XmlDocument xmlDocument)
-        {
-            return ParseAsync(xmlDocument).GetAwaiter().GetResult();
-        }
-
-        /// <summary>
         ///     No implementation!
         /// </summary>
         /// <param name="hdf5FileName"></param>
@@ -219,6 +209,16 @@ namespace S1XViewer.Model
                 MetaFeatures = new IMetaFeature[0],
                 InformationFeatures = new IInformationFeature[0]
             };
+        }
+
+        /// <summary>
+        ///     Parses specified XMLDocument
+        /// </summary>
+        /// <param name="xmlDocument">XmlDocument</param>
+        /// <returns>IS1xxDataPackage</returns>
+        public override IS1xxDataPackage Parse(XmlDocument xmlDocument)
+        {
+            return ParseAsync(xmlDocument).GetAwaiter().GetResult();
         }
 
         /// <summary>

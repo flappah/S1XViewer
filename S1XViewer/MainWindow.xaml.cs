@@ -299,7 +299,7 @@ namespace S1XViewer
                 if (selectedFilename?.Contains("CATALOG.XML") == false &&
                     selectedFilename?.ToUpper().Contains(".XML") == true || selectedFilename?.ToUpper().Contains(".GML") == true)
                 {
-                    _ = LoadGMLFile("", selectedFilename);
+                    _ = LoadGMLFile(selectedFilename);
                 }
                 else if (selectedFilename?.ToUpper().Contains("CATALOG.XML") == true)
                 {
@@ -485,7 +485,7 @@ namespace S1XViewer
             }
             else if (selectedFilename.ToUpper().Contains(".XML") || selectedFilename.ToUpper().Contains(".GML"))
             {
-                _ = LoadGMLFile("", selectedFilename);
+                _ = LoadGMLFile(selectedFilename);
             }
             else if (selectedFilename.ToUpper().Contains(".H5") || selectedFilename.ToUpper().Contains(".HDF5"))
             {
@@ -1162,8 +1162,10 @@ namespace S1XViewer
                 DateTime? selectedDateTime = DateTime.Now;
                 if (productFileNames.Count > 1)
                 {
-                    var selectDatasetWindow = new SelectDatasetWindow();
-                    selectDatasetWindow.Owner = System.Windows.Application.Current.MainWindow;
+                    var selectDatasetWindow = new SelectDatasetWindow
+                    {
+                        Owner = System.Windows.Application.Current.MainWindow
+                    };
                     selectDatasetWindow.dataGrid.ItemsSource = exchangeSetLoader.DatasetInfoItems;
                     selectDatasetWindow.ShowDialog();
 
@@ -1282,12 +1284,12 @@ namespace S1XViewer
                 selectedFilename = selectDatasetWindow.SelectedFilename;
                 if (!String.IsNullOrEmpty(selectedFilename))
                 {
-                    await LoadGMLFile(productStandard, selectedFilename);
+                    await LoadGMLFile(selectedFilename);
                 }
             }
             else if (productFileNames.Count == 1)
-            {
-                await LoadGMLFile(productStandard, productFileNames[0]);
+            {   
+                await LoadGMLFile(productFileNames[0]);
             }
         }
 
@@ -1580,7 +1582,7 @@ namespace S1XViewer
 
                 _syncContext?.Post(new SendOrPostCallback(o =>
                 {
-                    if (string.IsNullOrEmpty(elapsedTime) == false)
+                    if (!string.IsNullOrEmpty(elapsedTime))
                     {
                         labelStatus.Content = $"Load time: {o} seconds. Now rendering file ..";
                     }
@@ -1591,9 +1593,8 @@ namespace S1XViewer
         /// <summary>
         ///     Loads the specified GML file
         /// </summary>
-        /// <param name="productStandard">standard to process data on</param>
         /// <param name="fileName">fileName</param>
-        private async Task LoadGMLFile(string productStandard, string fileName)
+        private async Task LoadGMLFile(string fileName)
         {
             this.mainRibbon.Title = $"Viewing {fileName.LastPart(@"\")}";
 
@@ -1637,7 +1638,7 @@ namespace S1XViewer
                 }), fileName);
 
                 IDataPackageParser dataParser = _container.Resolve<IDataPackageParser>();
-                dataParser.UseStandard = productStandard;
+                dataParser.UseStandard = "";
                 var dataPackageParser = dataParser.GetDataParser(xmlDoc);
                 dataPackageParser.Progress += new ProgressFunction((p) =>
                 {

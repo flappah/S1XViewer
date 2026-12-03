@@ -2,10 +2,7 @@
 using S1XViewer.Model.Interfaces;
 using S1XViewer.Types;
 using S1XViewer.Types.Interfaces;
-using System.Data;
 using System.Xml;
-using System.Linq;
-using System.Collections.Generic;
 
 namespace S1XViewer.Model
 {
