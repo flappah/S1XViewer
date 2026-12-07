@@ -126,7 +126,7 @@ namespace S1XViewer.Types.Features
                     return "MORFAC03";
 
                 case "2":
-                    return "MORFAC04";
+                    return "MORFAC03";
 
                 case "3":
                     return "PILPNT02";
@@ -135,7 +135,7 @@ namespace S1XViewer.Types.Features
                     return "MORFAC92";
 
                 case "5":
-                    return "PILPNT02";
+                    return "MORFAC04";
 
                 case "6":
                     return "MORFAC91";

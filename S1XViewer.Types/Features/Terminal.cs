@@ -168,6 +168,8 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
+            return "TERMNL01";
+
             var productAttribute = Product.ToList();
 
             if (productAttribute.Count == 1 &&

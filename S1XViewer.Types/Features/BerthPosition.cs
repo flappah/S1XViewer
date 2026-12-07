@@ -210,12 +210,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            if (BollardNumber != null && BollardNumber.Length == 0)
-            {
-                return "PILPNT02";
-            }
-
-            return "BRTHNO01";
+            return "PILBOP06";
         }
     }
 }

@@ -115,7 +115,34 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            return "BLKADJ01";
+            if (CategoryOfDolphin != null && CategoryOfDolphin.Length > 0)
+            {
+                if (CategoryOfDolphin.Length == 1)
+                {
+                    switch(CategoryOfDolphin[0].ToUpper())
+                    {
+                        case "MOORING DOLPHIN":
+                            return "DLPHN03";
+
+                        case "DEVIATION DOLPHIN":
+                            return "DLPHN05";
+
+                        case "BERTHING DOLPHIN":
+                            return "DLPHN01";
+
+                        case "FENDER OR BREASTING DOLPHIN":
+                            return "DLPHN02";
+                    }
+                }
+                else if (CategoryOfDolphin.Length == 2 && 
+                        CategoryOfDolphin.Contains("MOORING DOLPHIN", StringComparer.OrdinalIgnoreCase) &&
+                        CategoryOfDolphin.Contains("FENDER OR BREASTING DOLPHIN", StringComparer.OrdinalIgnoreCase))
+                {
+                    return "DLPHN04";
+                }
+            }
+
+            return "DLPHN-01";
         }
     }
 }
