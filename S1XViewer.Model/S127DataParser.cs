@@ -96,7 +96,7 @@ namespace S1XViewer.Model
                 RawXmlData = xmlDocument
             };
 
-            XmlNamespaceManager nsmgr = GetAllNamespaces(xmlDocument);
+             XmlNamespaceManager nsmgr = GetAllNamespaces(xmlDocument);
 
             bool invertLonLat = IsSrsNameFullyQualified(xmlDocument.DocumentElement);
             string invertLonLatString = _optionsStorage.Retrieve("checkBoxInvertLonLat");
