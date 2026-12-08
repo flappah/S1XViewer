@@ -1,6 +1,7 @@
 ﻿using System.Data;
 using System.Text.RegularExpressions;
 using System.Xml;
+using Windows.Storage.Provider;
 
 namespace S1XViewer.Base
 {
@@ -305,7 +306,21 @@ namespace S1XViewer.Base
         }
 
         /// <summary>
-        /// Converts string to double
+        ///     Convert string to int   
+        /// </summary>
+        /// <param name="item"></param>
+        /// <returns></returns>
+        public static int ToNumber(this string item)
+        {
+            if (!int.TryParse(item, out int convertedValue))
+            {
+                int.TryParse(item.Replace(".", ","), out convertedValue);
+            }
+            return convertedValue;
+        }
+
+        /// <summary>
+        ///     Converts string to double
         /// </summary>
         /// <param name="item"></param>
         /// <returns></returns>

@@ -1,8 +1,10 @@
 ﻿using Esri.ArcGISRuntime.Data;
 using Esri.ArcGISRuntime.Geometry;
+using Esri.ArcGISRuntime.Symbology;
 using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
 using System.Globalization;
+using System.IO;
 using System.Xml;
 
 namespace S1XViewer.Types
@@ -248,15 +250,40 @@ namespace S1XViewer.Types
 
             if (Geometry is MapPoint mapPoint)
             {
-                FeatureCollectionTable? featureTable = featureRendererManager.Get("PointFeatures");
-                if (featureTable != null)
+                if (File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")))
                 {
-                    Esri.ArcGISRuntime.Data.Feature pointFeature = featureTable.CreateFeature();
-                    pointFeature.SetAttributeValue(idField, Id);
-                    pointFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?.First()?.Name);
-                    pointFeature.Geometry = Geometry;
+                    var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")}");
+                    var symbol = new PictureMarkerSymbol(symbolUri) { Width = 13, Height = 13 };
 
-                    return ("PointFeatures", pointFeature, null);
+                    var graphic = new Esri.ArcGISRuntime.UI.Graphic
+                    {
+                        Geometry = mapPoint,
+                        Symbol = symbol
+                    };
+
+                    FeatureCollectionTable? featureTable = featureRendererManager.Get("VectorFeatures");
+                    if (featureTable != null)
+                    {
+                        Feature pointFeature = featureTable.CreateFeature();
+                        pointFeature.SetAttributeValue(idField, Id);
+                        pointFeature.SetAttributeValue(nameField, FeatureName?[0]?.Name);
+                        pointFeature.Geometry = Geometry;
+
+                        return ("VectorFeatures", pointFeature, graphic);
+                    }
+                }
+                else
+                {
+                    FeatureCollectionTable? featureTable = featureRendererManager.Get("PointFeatures");
+                    if (featureTable != null)
+                    {
+                        Esri.ArcGISRuntime.Data.Feature pointFeature = featureTable.CreateFeature();
+                        pointFeature.SetAttributeValue(idField, Id);
+                        pointFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?[0]?.Name);
+                        pointFeature.Geometry = Geometry;
+
+                        return ("PointFeatures", pointFeature, null);
+                    }
                 }
             }
             else if (Geometry is Polyline)
@@ -266,7 +293,7 @@ namespace S1XViewer.Types
                 {
                     Esri.ArcGISRuntime.Data.Feature lineFeature = featureTable.CreateFeature();
                     lineFeature.SetAttributeValue(idField, Id);
-                    lineFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?.First()?.Name);
+                    lineFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?[0]?.Name);
                     lineFeature.Geometry = Geometry;
 
                     return ("LineFeatures", lineFeature, null);
@@ -279,7 +306,7 @@ namespace S1XViewer.Types
                 {
                     Esri.ArcGISRuntime.Data.Feature polyFeature = featureTable.CreateFeature();
                     polyFeature.SetAttributeValue(idField, Id);
-                    polyFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?.First()?.Name);
+                    polyFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?[0]?.Name);
                     polyFeature.Geometry = Geometry;
 
                     return ("PolygonFeatures", polyFeature, null);

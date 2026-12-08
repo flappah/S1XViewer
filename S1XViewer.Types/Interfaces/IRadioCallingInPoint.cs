@@ -6,7 +6,7 @@
         string[] CategoryOfCargo { get; set; }
         string CategoryOfVessel { get; set; }
         string[] CommunicationChannel { get; set; }
-        IOrientation[] Orientation { get; set; }
+        string[] OrientationValue { get; set; }
         string[] Status { get; set; }
         string TrafficFlow { get; set; }
     }
