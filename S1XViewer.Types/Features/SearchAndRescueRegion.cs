@@ -1,15 +1,12 @@
 ﻿using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
 using S1XViewer.Types.Links;
-using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
-    public class WeatherForecastWarningArea : GeoFeatureBase, IWeatherForecastWarningArea, IS123Feature
+    public class SearchAndRescueRegion : GeoFeatureBase, IS123Feature, ISearchAndRescueRegion
     {
-        public string CategoryOfFrctAndWarningArea { get; set; } = string.Empty;
         public string Nationality { get; set; } = string.Empty;
-        public string Status { get; set; } = string.Empty;
 
         /// <summary>
         /// 
@@ -17,7 +14,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override IFeature DeepClone()
         {
-            return new WeatherForecastWarningArea
+            return new SearchAndRescueRegion()
             {
                 FeatureName = FeatureName == null
                     ? new[] { new FeatureName() }
@@ -54,9 +51,7 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<string>()
                     : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 Geometry = Geometry,
-                CategoryOfFrctAndWarningArea = CategoryOfFrctAndWarningArea,
                 Nationality = Nationality,
-                Status = Status,
                 Links = Links == null
                     ? Array.Empty<Link>()
                     : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
@@ -79,10 +74,10 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
-            var categoryOfFrctAndWarningAreaNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfFrcstAndWarningArea", mgr);
-            if (categoryOfFrctAndWarningAreaNode != null && categoryOfFrctAndWarningAreaNode.HasChildNodes)
+            var sourceNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}source", mgr);
+            if (sourceNode != null && sourceNode.HasChildNodes)
             {
-                CategoryOfFrctAndWarningArea = categoryOfFrctAndWarningAreaNode.FirstChild?.InnerText ?? string.Empty;
+                Source = sourceNode.FirstChild?.InnerText ?? string.Empty;
             }
 
             var nationalityNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}nationality", mgr);
@@ -91,19 +86,9 @@ namespace S1XViewer.Types.Features
                 Nationality = nationalityNode.FirstChild?.InnerText ?? string.Empty;
             }
 
-            var statusNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}status", mgr);
-            if (statusNode != null && statusNode.HasChildNodes)
-            {
-                Status = statusNode.FirstChild?.InnerText ?? string.Empty;
-            }
-
             return this;
         }
 
-        /// <summary>
-        ///     Generates the feature code necessary for portrayal
-        /// </summary>
-        /// <returns></returns>
         public override string GetSymbolName()
         {
             return "";

@@ -1,7 +1,6 @@
 ﻿using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
 using S1XViewer.Types.Links;
-using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
@@ -103,7 +102,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            return "";
+            return "RTNGMSRE";
         }
     }
 }

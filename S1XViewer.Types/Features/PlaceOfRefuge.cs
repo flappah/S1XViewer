@@ -7,6 +7,7 @@ namespace S1XViewer.Types.Features
 {
     public class PlaceOfRefuge : GeoFeatureBase, IPlaceOfRefuge, IS127Feature
     {
+        public string[] CommunicationChannel { get; set; } = Array.Empty<string>();
         public string[] Status { get; set; } = Array.Empty<string>();
 
         /// <summary>
@@ -49,6 +50,9 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<string>()
                     : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 Geometry = Geometry,
+                CommunicationChannel = CommunicationChannel == null
+                    ? new string[0]
+                    : Array.ConvertAll(CommunicationChannel, s => s),
                 Status = Status == null
                     ? Array.Empty<string>()
                     : Array.ConvertAll(Status, s => s),
@@ -74,6 +78,20 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
+            var communicationChannelNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}communicationChannel", mgr);
+            if (communicationChannelNodes != null && communicationChannelNodes.Count > 0)
+            {
+                var channels = new List<string>();
+                foreach (XmlNode communicationChannelNode in communicationChannelNodes)
+                {
+                    if (communicationChannelNode != null && communicationChannelNode.HasChildNodes)
+                    {
+                        channels.Add(communicationChannelNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+                CommunicationChannel = channels.ToArray();
+            }
+
             var statusNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}status", mgr);
             if (statusNodes != null && statusNodes.Count > 0)
             {
@@ -97,7 +115,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            return "";
+            return "PLCEOFREFG";
         }
     }
 }

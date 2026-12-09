@@ -63,7 +63,7 @@ namespace S1XViewer
             {
                 var usCulture = new CultureInfo("en-US");
                 var leftString = stateStorage.Retrieve("WindowPositionLeft");
-                if (double.TryParse(leftString, System.Globalization.NumberStyles.Float, usCulture , out double left))
+                if (double.TryParse(leftString, System.Globalization.NumberStyles.Float, usCulture, out double left))
                 {
                     if (left < System.Windows.SystemParameters.VirtualScreenLeft)
                     {
@@ -79,7 +79,7 @@ namespace S1XViewer
                     if (top < System.Windows.SystemParameters.VirtualScreenTop)
                     {
                         top = System.Windows.SystemParameters.VirtualScreenTop;
-                    } 
+                    }
 
                     this.Top = top;
                 }

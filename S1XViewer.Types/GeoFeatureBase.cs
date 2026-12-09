@@ -251,7 +251,7 @@ namespace S1XViewer.Types
             if (Geometry is MapPoint mapPoint)
             {
                 if (File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")))
-                {
+                { 
                     var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")}");
                     var symbol = new PictureMarkerSymbol(symbolUri) { Width = 13, Height = 13 };
 
@@ -308,6 +308,22 @@ namespace S1XViewer.Types
                     polyFeature.SetAttributeValue(idField, Id);
                     polyFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?[0]?.Name);
                     polyFeature.Geometry = Geometry;
+
+                    var featureCode = GetSymbolName();
+                    if (!String.IsNullOrEmpty(featureCode) &&
+                        File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")) &&
+                        Geometry is Polygon polygon)
+                    {
+                        var centerPointGeometry = GeometryEngine.LabelPoint(polygon);
+                        var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{featureCode}.png")}");
+                        var symbol = new PictureMarkerSymbol(symbolUri) { Width = 13, Height = 13 };
+                        var graphic = new Esri.ArcGISRuntime.UI.Graphic
+                        {
+                            Geometry = centerPointGeometry,
+                            Symbol = symbol
+                        };
+                        return ("PolygonFeatures", polyFeature, graphic);
+                    }
 
                     return ("PolygonFeatures", polyFeature, null);
                 }

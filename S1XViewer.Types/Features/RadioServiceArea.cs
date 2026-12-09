@@ -17,6 +17,10 @@ namespace S1XViewer.Types.Features
         public string TxIdentChar { get; set; } = string.Empty;
         public string TxTrafficList { get; set; } = string.Empty;
 
+        // v2.0 extra
+        public string TransmissionOfTrafficLists { get; set; } = string.Empty;
+        public string HoursOfWatch { get; set; } = string.Empty;
+
         /// <summary>
         ///     Deep clones the object
         /// </summary>
@@ -68,6 +72,8 @@ namespace S1XViewer.Types.Features
                 TransmissionPower = TransmissionPower,
                 TxIdentChar = TxIdentChar,
                 TxTrafficList = TxTrafficList,
+                TransmissionOfTrafficLists = TransmissionOfTrafficLists,
+                HoursOfWatch = HoursOfWatch,
                 Links = Links == null
                     ? Array.Empty<Link>()
                     : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
@@ -152,6 +158,18 @@ namespace S1XViewer.Types.Features
             if (txTrafficListNode != null && txTrafficListNode.HasChildNodes)
             {
                 TxTrafficList = txTrafficListNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            var transmissionOfTrafficListsNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}transmissionOfTrafficLists", mgr);
+            if (transmissionOfTrafficListsNode != null && transmissionOfTrafficListsNode.HasChildNodes)
+            {
+                TransmissionOfTrafficLists = transmissionOfTrafficListsNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            var hoursOfWatchNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}hoursOfWatch", mgr);
+            if (hoursOfWatchNode != null && hoursOfWatchNode.HasChildNodes)
+            {
+                HoursOfWatch = hoursOfWatchNode.FirstChild?.InnerText ?? string.Empty;
             }
 
             return this;

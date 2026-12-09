@@ -11,5 +11,8 @@
         string TransmissionPower { get; set; }
         string TxIdentChar { get; set; }
         string TxTrafficList { get; set; }
+        string TransmissionOfTrafficLists { get; set; } 
+        string HoursOfWatch { get; set; } 
+
     }
 }

@@ -209,7 +209,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            return "PILBOP02";
+            return "PILBOP01";
         }
     }
 }

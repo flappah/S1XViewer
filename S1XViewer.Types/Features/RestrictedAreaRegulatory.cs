@@ -5,7 +5,6 @@ using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
-    [Serializable]
     public class RestrictedAreaRegulatory : GeoFeatureBase, IRestrictedAreaRegulatory, IS122Feature, IS127Feature
     {
         public string[] CategoryOfRestrictedArea { get; set; } = Array.Empty<string>();

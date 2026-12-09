@@ -71,21 +71,39 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Resource Include="images\Fa-Team-Fontawesome-FontAwesome-Gear.ico" />
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Circle-Left.ico" />
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Circle-Right.ico" />
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Folder-Open.ico" />
+    <Resource Include="images\Fa-Team-Fontawesome-FontAwesome-Gear.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Circle-Left.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Circle-Right.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Folder-Open.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
     <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Lightbulb.ico">
-      <CopyToOutputDirectory></CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Object-Group.ico" />
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Pen-to-Square.ico" />
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Rectangle-Xmark.ico" />
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Object-Group.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Pen-to-Square.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Rectangle-Xmark.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
     <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Square-Plus.ico">
-      <CopyToOutputDirectory></CopyToOutputDirectory>
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Resource>
-    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Sun.ico" />
-    <Resource Include="images\Pictogrammers-Material-Image-refresh-outline.ico" />
+    <Resource Include="images\Fa-Team-Fontawesome-Regular-FontAwesome-Regular-Sun.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="images\Pictogrammers-Material-Image-refresh-outline.ico">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Resource>
     <SplashScreen Include="images\S1XViewer_SplashScreen.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </SplashScreen>
@@ -163,6 +181,12 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\CHRVID01.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\CNTRSHPHZRDARE.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\CTNARE.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\CTYARE51.png">
@@ -258,6 +282,9 @@
     <None Update="images\FLODOC91.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="images\GMDSSARE.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="images\GRDIRN91.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -336,7 +363,13 @@
     <None Update="images\INFORM01.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="images\ISPSCSL.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="images\LOWACC01.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\MILPRTCEARE.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\MORFAC03.png">
@@ -357,10 +390,19 @@
     <None Update="images\MULTIC91C.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="images\NAVMETARE.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="images\NEWOBJ01.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\NORTHAR1.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\NVTXSRVARE.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\PILBOP01.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\PILBOP02.png">
@@ -370,6 +412,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\PILPNT02.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\PLCEOFREFG.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\PMELD1_020.png">
@@ -447,6 +492,9 @@
     <None Update="images\POSGEN05.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="images\PRCYRISK.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="images\QUAPOS01.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
@@ -456,10 +504,19 @@
     <None Update="images\QUESMRK1P.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="images\RADIOT01.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\RDAR01.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="images\REFPNT02.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\ROLROL01.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\RTNGMSRE.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\SHPLFT91.png">
@@ -520,6 +577,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="images\TRNBSN91P.png">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="images\WTHRFRCAST.png">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Paomedia-Small-N-Flat-Map.ico">

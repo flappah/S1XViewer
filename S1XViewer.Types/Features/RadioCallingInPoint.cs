@@ -12,7 +12,7 @@ namespace S1XViewer.Types.Features
         public string[] CommunicationChannel { get; set; } = Array.Empty<string>();
         public string[] CategoryOfCargo { get; set; } = Array.Empty<string>();
         public string CategoryOfVessel { get; set; } = string.Empty;
-       // public IOrientation[] Orientation { get; set; } = Array.Empty<IOrientation>();
+        public IOrientation[] Orientation { get; set; } = Array.Empty<IOrientation>();
         public string[] Status { get; set; }= Array.Empty<string>();
         public string TrafficFlow { get; set; } = string.Empty;
         public string[] OrientationValue { get; set; } = Array.Empty<string>();
@@ -65,6 +65,9 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<string>()
                     : Array.ConvertAll(CategoryOfCargo, s => s),
                 CategoryOfVessel = CategoryOfVessel,
+                Orientation = Orientation == null
+                    ? Array.Empty<Orientation>()
+                    : Array.ConvertAll(Orientation, o => o.DeepClone() as IOrientation),
                 OrientationValue = OrientationValue == null
                     ? Array.Empty<string>()
                     : Array.ConvertAll(OrientationValue, s => s),
@@ -148,6 +151,22 @@ namespace S1XViewer.Types.Features
                 OrientationValue = orientations.ToArray();
             }
 
+            var orientationNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}orientation", mgr);
+            if (orientationNodes != null && orientationNodes.Count > 0)
+            {
+                var orientations = new List<Orientation>();
+                foreach (XmlNode orientationNode in orientationNodes)
+                {
+                    if (orientationNode != null && orientationNode.HasChildNodes)
+                    {
+                        var newOrientation = new Orientation();
+                        newOrientation.FromXml(orientationNode, mgr, nameSpacePrefix);
+                        orientations.Add(newOrientation);
+                    }
+                }
+                Orientation = orientations.ToArray();
+            }
+
             var statusNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}status", mgr);
             if (statusNodes != null && statusNodes.Count > 0)
             {
@@ -179,11 +198,14 @@ namespace S1XViewer.Types.Features
         {
             if (OrientationValue.Length == 1)
             {
-                var orientations = new int[] { 20, 35, 75, 90, 105, 140, 165, 180, 215, 240, 270, 300, 320, 345, 360 };
+                var orientations = new int[] { 0, 20, 35, 75, 90, 105, 140, 165, 180, 215, 240, 270, 300, 320, 345, 360 };
 
                 var orientationvalue = OrientationValue[0].ToNumber();
                 int closestOrientation = orientations.OrderBy(o => Math.Abs(o - orientationvalue)).FirstOrDefault();
-
+                if (closestOrientation == 0)
+                {
+                    closestOrientation = 360;
+                }
                 return "PMELD1_" + closestOrientation.ToString("000");
             }
 

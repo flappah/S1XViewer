@@ -151,7 +151,7 @@ namespace S1XViewer.Types.Features
         /// <returns></returns>
         public override string GetSymbolName()
         {
-            return "";
+            return "MILPRTCEARE";
         }
     }
 }

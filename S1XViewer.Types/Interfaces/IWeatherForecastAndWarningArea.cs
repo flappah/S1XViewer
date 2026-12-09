@@ -1,8 +1,8 @@
 ﻿namespace S1XViewer.Types.Interfaces
 {
-    public interface IWeatherForecastWarningArea : IGeoFeature
+    public interface IWeatherForecastAndWarningArea : IGeoFeature
     {
-        string CategoryOfFrctAndWarningArea { get; set; }
+        string CategoryOfForecastOrWarningArea { get; set; }
         string Nationality { get; set; }
         string Status { get; set; }
     }
