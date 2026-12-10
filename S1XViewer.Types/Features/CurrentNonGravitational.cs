@@ -18,11 +18,14 @@ namespace S1XViewer.Types.Features
         ///     Renders an ARCGIS feature
         /// </summary>
         /// <param name="featureRendererManager"></param>
+        /// <param name="horizontalCRS"></param>
+        /// <param name="s100Type"></param>
         /// <returns></returns>
-        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS)
+        /// <exception cref="ArgumentNullException"></exception>
+        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS, S1xxTypes s100Type = S1xxTypes.Null)
         {
-            Field idField = new Field(FieldType.Text, "FeatureId", "Id", 50);
-            Field nameField = new Field(FieldType.Text, "FeatureName", "Name", 255);
+            Field idField = new(FieldType.Text, "FeatureId", "Id", 50);
+            Field nameField = new(FieldType.Text, "FeatureName", "Name", 255);
 
             if (Geometry is MapPoint mapPoint)
             {
@@ -91,21 +94,25 @@ namespace S1XViewer.Types.Features
 
                     var lineGeometry = new Polyline(new List<MapPoint> { mapPoint, new MapPoint(secondPoint.Lon, secondPoint.Lat) });
 
-                    var symbol = new SimpleLineSymbol();
-                    symbol.MarkerStyle = SimpleLineSymbolMarkerStyle.Arrow;
-                    symbol.Color = color;
-                    symbol.Width = width;
+                    var symbol = new SimpleLineSymbol
+                    {
+                        MarkerStyle = SimpleLineSymbolMarkerStyle.Arrow,
+                        Color = color,
+                        Width = width
+                    };
 
-                    var graphic = new Esri.ArcGISRuntime.UI.Graphic();
-                    graphic.Geometry = lineGeometry;
-                    graphic.Symbol = symbol;
+                    var graphic = new Esri.ArcGISRuntime.UI.Graphic
+                    {
+                        Geometry = lineGeometry,
+                        Symbol = symbol
+                    };
 
                     FeatureCollectionTable? featureTable = featureRendererManager.Get("VectorFeatures");
                     if (featureTable != null)
                     {
                         Feature vectorFeature = featureTable.CreateFeature();
                         vectorFeature.SetAttributeValue(idField, Id);
-                        vectorFeature.SetAttributeValue(nameField, FeatureName?.First()?.Name);
+                        vectorFeature.SetAttributeValue(nameField, FeatureName?[0]?.Name);
                         vectorFeature.Geometry = Geometry;
 
                         return ("VectorFeatures", vectorFeature, graphic);
@@ -113,7 +120,7 @@ namespace S1XViewer.Types.Features
                 }
             }
 
-            return base.Render(featureRendererManager, horizontalCRS);
+            return base.Render(featureRendererManager, horizontalCRS, s100Type);
         }
 
         /// <summary>
@@ -193,7 +200,7 @@ namespace S1XViewer.Types.Features
         ///     Generates the feature code necessary for portrayal
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "";
         }

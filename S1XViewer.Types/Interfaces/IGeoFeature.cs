@@ -24,8 +24,8 @@ namespace S1XViewer.Types.Interfaces
 
         Esri.ArcGISRuntime.Geometry.Geometry? Geometry { get; set; }
 
-        string GetSymbolName();
+        string GetSymbolName(string nameSpacePrefix = "");
 
-        (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS);
+        (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS, S1xxTypes s100Type = S1xxTypes.Null);
     }
 }

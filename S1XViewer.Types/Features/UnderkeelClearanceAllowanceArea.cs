@@ -96,9 +96,9 @@ namespace S1XViewer.Types.Features
         ///     Generates the feature code necessary for portrayal
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
-            return "";
+            return "UNDKALWARE";
         }
     }
 }

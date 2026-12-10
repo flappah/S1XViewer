@@ -1,7 +1,6 @@
-﻿using S1XViewer.Types.Interfaces;
-using System.Xml;
+﻿using System.Xml;
 
-namespace S1XViewer.Types.ComplexTypes
+namespace S1XViewer.Types.Interfaces
 {
     public class Information : ComplexTypeBase, IInformation
     {
@@ -35,30 +34,30 @@ namespace S1XViewer.Types.ComplexTypes
         /// <returns></returns>
         public override IComplexType FromXml(XmlNode node, XmlNamespaceManager mgr, string nameSpacePrefix = "")
         {
-            var fileLocatorNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}fileLocator", mgr);
+            var fileLocatorNode = node.SelectSingleNode($"{(string.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}fileLocator", mgr);
             if (fileLocatorNode != null && fileLocatorNode.HasChildNodes)
             {
                 FileLocator = fileLocatorNode.FirstChild?.InnerText ?? string.Empty;
             }
 
-            var fileReferenceNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}fileReference", mgr);
+            var fileReferenceNode = node.SelectSingleNode($"{(string.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}fileReference", mgr);
             if (fileReferenceNode != null && fileReferenceNode.HasChildNodes)
             {
                 FileReference = fileReferenceNode.FirstChild?.InnerText ?? string.Empty;
             }
 
-            var headlineNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}headline", mgr);
+            var headlineNode = node.SelectSingleNode($"{(string.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}headline", mgr);
             if (headlineNode != null && headlineNode.HasChildNodes)
             {
                 Headline = headlineNode.FirstChild?.InnerText ?? string.Empty;
             }
 
-            var languageNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}language", mgr);
+            var languageNode = node.SelectSingleNode($"{(string.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}language", mgr);
             if (languageNode != null && languageNode.HasChildNodes)
             {
                 Language = languageNode.FirstChild?.InnerText ?? string.Empty;
             }
-            var textNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}text", mgr);
+            var textNode = node.SelectSingleNode($"{(string.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}text", mgr);
             if (textNode != null && textNode.HasChildNodes)
             {   
                 Text = textNode.FirstChild?.InnerText ?? string.Empty;

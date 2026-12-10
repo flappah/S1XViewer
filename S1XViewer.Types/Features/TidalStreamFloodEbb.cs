@@ -18,107 +18,111 @@ namespace S1XViewer.Types.Features
         ///     Renders an ARCGIS feature
         /// </summary>
         /// <param name="featureRendererManager"></param>
+        /// <param name="horizontalCRS"></param>
+        /// <param name="s100Type"></param>
         /// <returns></returns>
-        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS)
+        /// <exception cref="ArgumentNullException"></exception>
+        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS, S1xxTypes s100Type = S1xxTypes.Null)
         {
             if (featureRendererManager is null)
             {
                 throw new ArgumentNullException(nameof(featureRendererManager));
             }
 
-            Field idField = new Field(FieldType.Text, "FeatureId", "Id", 50);
-            Field nameField = new Field(FieldType.Text, "FeatureName", "Name", 255);
+            Field idField = new(FieldType.Text, "FeatureId", "Id", 50);
+            Field nameField = new(FieldType.Text, "FeatureName", "Name", 255);
 
-            if (Geometry is MapPoint mapPoint)
+            if (Geometry is MapPoint mapPoint && mapPoint != null)
             {
-                if (mapPoint != null)
+                (double Lat, double Lon) secondPoint = (mapPoint.Y, mapPoint.X);
+                double width = 0.75;
+                System.Drawing.Color color = System.Drawing.Color.Black;
+
+                switch (Speed.SpeedMaximum)
                 {
-                    (double Lat, double Lon) secondPoint = (mapPoint.Y, mapPoint.X);
-                    double width = 0.75;
-                    System.Drawing.Color color = System.Drawing.Color.Black;
+                    case <= 0.5:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 150, Orientation.OrientationValue);
+                        width = 1.5;
+                        color = System.Drawing.Color.FromArgb(118, 82, 226);
+                        break;
 
-                    switch (Speed.SpeedMaximum)
-                    {
-                        case <= 0.5:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 150, Orientation.OrientationValue);
-                            width = 1.5;
-                            color = System.Drawing.Color.FromArgb(118, 82, 226);
-                            break;
+                    case > 0.5 and <= 1.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 250, Orientation.OrientationValue);
+                        width = 2.5;
+                        color = System.Drawing.Color.FromArgb(72, 152, 211);
+                        break;
 
-                        case > 0.5 and <= 1.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 250, Orientation.OrientationValue);
-                            width = 2.5;
-                            color = System.Drawing.Color.FromArgb(72, 152, 211);
-                            break;
+                    case > 1.0 and <= 2.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 300, Orientation.OrientationValue);
+                        width = 3.0;
+                        color = System.Drawing.Color.FromArgb(97, 203, 229);
+                        break;
 
-                        case > 1.0 and <= 2.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 300, Orientation.OrientationValue);
-                            width = 3.0;
-                            color = System.Drawing.Color.FromArgb(97, 203, 229);
-                            break;
+                    case > 2.0 and <= 3.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 400, Orientation.OrientationValue);
+                        width = 3.5;
+                        color = System.Drawing.Color.FromArgb(109, 188, 69);
+                        break;
 
-                        case > 2.0 and <= 3.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 400, Orientation.OrientationValue);
-                            width = 3.5;
-                            color = System.Drawing.Color.FromArgb(109, 188, 69);
-                            break;
+                    case > 3.0 and <= 5.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
+                        width = 4.0;
+                        color = System.Drawing.Color.FromArgb(180, 220, 0);
+                        break;
 
-                        case > 3.0 and <= 5.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
-                            width = 4.0;
-                            color = System.Drawing.Color.FromArgb(180, 220, 0);
-                            break;
+                    case > 5.0 and <= 7.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
+                        width = 5.0;
+                        color = System.Drawing.Color.FromArgb(205, 193, 0);
+                        break;
 
-                        case > 5.0 and <= 7.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
-                            width = 5.0;
-                            color = System.Drawing.Color.FromArgb(205, 193, 0);
-                            break;
+                    case > 7.0 and <= 10.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
+                        width = 5.0;
+                        color = System.Drawing.Color.FromArgb(248, 167, 24);
+                        break;
 
-                        case > 7.0 and <= 10.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
-                            width = 5.0;
-                            color = System.Drawing.Color.FromArgb(248, 167, 24);
-                            break;
+                    case > 10.0 and <= 13.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
+                        width = 5.0;
+                        color = System.Drawing.Color.FromArgb(247, 162, 157);
+                        break;
 
-                        case > 10.0 and <= 13.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
-                            width = 5.0;
-                            color = System.Drawing.Color.FromArgb(247, 162, 157);
-                            break;
+                    case > 13.0:
+                        secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
+                        width = 7.5;
+                        color = System.Drawing.Color.FromArgb(255, 30, 30);
+                        break;
+                }
 
-                        case > 13.0:
-                            secondPoint = Destination((mapPoint.Y, mapPoint.X), 500, Orientation.OrientationValue);
-                            width = 7.5;
-                            color = System.Drawing.Color.FromArgb(255, 30, 30);
-                            break;
-                    }
+                var lineGeometry = new Polyline(new List<MapPoint> { mapPoint, new MapPoint(secondPoint.Lon, secondPoint.Lat) });
 
-                    var lineGeometry = new Polyline(new List<MapPoint> { mapPoint, new MapPoint(secondPoint.Lon, secondPoint.Lat) });
+                var symbol = new SimpleLineSymbol
+                {
+                    MarkerStyle = SimpleLineSymbolMarkerStyle.Arrow,
+                    Color = color,
+                    Width = width
+                };
 
-                    var symbol = new SimpleLineSymbol();
-                    symbol.MarkerStyle = SimpleLineSymbolMarkerStyle.Arrow;
-                    symbol.Color = color;
-                    symbol.Width = width;
+                var graphic = new Esri.ArcGISRuntime.UI.Graphic
+                {
+                    Geometry = lineGeometry,
+                    Symbol = symbol
+                };
 
-                    var graphic = new Esri.ArcGISRuntime.UI.Graphic();
-                    graphic.Geometry = lineGeometry;
-                    graphic.Symbol = symbol;
+                FeatureCollectionTable? featureTable = featureRendererManager.Get("VectorFeatures");
+                if (featureTable != null)
+                {
+                    Feature vectorFeature = featureTable.CreateFeature();
+                    vectorFeature.SetAttributeValue(idField, Id);
+                    vectorFeature.SetAttributeValue(nameField, FeatureName?.First()?.Name);
+                    vectorFeature.Geometry = Geometry;
 
-                    FeatureCollectionTable? featureTable = featureRendererManager.Get("VectorFeatures");
-                    if (featureTable != null)
-                    {
-                        Feature vectorFeature = featureTable.CreateFeature();
-                        vectorFeature.SetAttributeValue(idField, Id);
-                        vectorFeature.SetAttributeValue(nameField, FeatureName?.First()?.Name);
-                        vectorFeature.Geometry = Geometry;
-
-                        return ("VectorFeatures", vectorFeature, graphic);
-                    }
+                    return ("VectorFeatures", vectorFeature, graphic);
                 }
             }
 
-            return base.Render(featureRendererManager, horizontalCRS);
+            return base.Render(featureRendererManager, horizontalCRS, s100Type);
         }
 
         /// <summary>
@@ -226,7 +230,7 @@ namespace S1XViewer.Types.Features
         /// </summary>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "";
         }

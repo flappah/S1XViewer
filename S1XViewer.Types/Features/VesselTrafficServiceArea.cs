@@ -7,7 +7,6 @@ namespace S1XViewer.Types.Features
 {
     public class VesselTrafficServiceArea : GeoFeatureBase, IVesselTrafficServiceArea, IS122Feature, IS127Feature
     {
-        // data
         public string CategoryOfVesselTrafficService { get; set; } = string.Empty;
         public string ServiceAccessProcedure { get; set; } = string.Empty;
         public string RequirementsForMaintenanceOfListeningWatch { get; set; } = string.Empty;
@@ -102,9 +101,14 @@ namespace S1XViewer.Types.Features
         ///     Generates the feature code necessary for portrayal
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
-            return "";
+            if (nameSpacePrefix.ToUpper().Equals("S127"))
+            {
+                return "VESTRFCARE";
+            }
+
+            return "PILBOP06";
         }
     }
 }

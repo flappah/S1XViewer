@@ -7,12 +7,19 @@ namespace S1XViewer.Types.Features
 {
     public class RadioStation : GeoFeatureBase, IRadioStation, IS123Feature
     {
-        public string CallSign { get; set; } = string.Empty;
         public string CategoryOfRadioStation { get; set; } = string.Empty;
         public string EstimatedRangeOffTransmission { get; set; } = string.Empty;
+        public string TransmissionContent { get; set; } = string.Empty;
+        public bool? RemoteControlled { get; set; } = null;
+        public string Status { get; set; } = string.Empty;
+        public IRadioCommunicationIdentifier[] RadioCommunicationIdentifiers { get; set; } = Array.Empty<RadioCommunicationIdentifier>();
+        public ISectorLimits[] SectorLimit { get; set; } = Array.Empty<ISectorLimits>();
+        public string HoursOfWatch { get; set; } = string.Empty;
+
+        // older v1 attributes
+        public string CallSign { get; set; } = string.Empty;
         public IOrientation Orientation { get; set; } = new Orientation();
         public IRadioStationCommunicationDescription[] RadioStationCommunicationDescription { get; set; } = Array.Empty<RadioStationCommunicationDescription>();
-        public string Status { get; set; } = string.Empty;
 
         /// <summary>
         ///     Deep clones the object
@@ -64,6 +71,15 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<RadioStationCommunicationDescription>()
                     : Array.ConvertAll(RadioStationCommunicationDescription, rcd => rcd.DeepClone() as IRadioStationCommunicationDescription),
                 Status = Status,
+                TransmissionContent = TransmissionContent,
+                RemoteControlled = RemoteControlled,
+                RadioCommunicationIdentifiers = RadioCommunicationIdentifiers == null
+                    ? Array.Empty<RadioCommunicationIdentifier>()
+                    : Array.ConvertAll(RadioCommunicationIdentifiers, rci => rci.DeepClone() as IRadioCommunicationIdentifier),
+                SectorLimit = SectorLimit == null
+                    ? Array.Empty<SectorLimits>()
+                    : Array.ConvertAll(SectorLimit, sl => sl.DeepClone() as ISectorLimits),
+                HoursOfWatch = HoursOfWatch,
                 Links = Links == null
                     ? Array.Empty<Link>()
                     : Array.ConvertAll(Links, l => l.DeepClone() as ILink)
@@ -104,6 +120,18 @@ namespace S1XViewer.Types.Features
                 EstimatedRangeOffTransmission = estimatedRangeOffTransmissionNode.FirstChild?.InnerText ?? string.Empty;
             }
 
+            var transmissionContentNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}transmissionContent", mgr);
+            if (transmissionContentNode != null && transmissionContentNode.HasChildNodes)
+            {
+                TransmissionContent = transmissionContentNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            var remoteControlledNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}remoteControlled", mgr);
+            if (remoteControlledNode != null && remoteControlledNode.HasChildNodes)
+            {
+                RemoteControlled = bool.Parse(remoteControlledNode.FirstChild?.InnerText ?? string.Empty);
+            }
+
             var orientationNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}orientation", mgr);
             if (orientationNode != null && orientationNode.HasChildNodes)
             {
@@ -133,6 +161,44 @@ namespace S1XViewer.Types.Features
                 Status = statusNode.FirstChild?.InnerText ?? string.Empty;  
             }
 
+            var radioCommunicationIdentifierNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}radioCommunicationIdentifier", mgr);
+            if (radioCommunicationIdentifierNodes != null && radioCommunicationIdentifierNodes.Count > 0)
+            {
+                var rdoComIdentifiers = new List<RadioCommunicationIdentifier>();
+                foreach (XmlNode radioCommunicationIdentifierNode in radioCommunicationIdentifierNodes)
+                {
+                    if (radioCommunicationIdentifierNode != null && radioCommunicationIdentifierNode.HasChildNodes)
+                    {
+                        var rdoComIdentifier = new RadioCommunicationIdentifier();
+                        rdoComIdentifier.FromXml(radioCommunicationIdentifierNode, mgr, nameSpacePrefix);
+                        rdoComIdentifiers.Add(rdoComIdentifier);
+                    }
+                }
+                RadioCommunicationIdentifiers = rdoComIdentifiers.ToArray();
+            }
+
+            var sectorLimitsNode = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}sectorLimit", mgr);
+            if (sectorLimitsNode != null && sectorLimitsNode.Count > 0)
+            {
+                var sectorLimits = new List<SectorLimits>();
+                foreach (XmlNode sectorLimitNode in sectorLimitsNode)
+                {
+                    if (sectorLimitNode != null && sectorLimitNode.HasChildNodes)
+                    {
+                        var newSectorLimit = new SectorLimits();
+                        newSectorLimit.FromXml(sectorLimitNode, mgr, nameSpacePrefix);
+                        sectorLimits.Add(newSectorLimit);
+                    }
+                }
+                SectorLimit = sectorLimits.ToArray();
+            }
+
+            var hoursOfWatchNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}hoursOfWatch", mgr);
+            if (hoursOfWatchNode != null && hoursOfWatchNode.HasChildNodes)
+            {
+                HoursOfWatch = hoursOfWatchNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
             return this;
         }
 
@@ -140,7 +206,7 @@ namespace S1XViewer.Types.Features
         ///     Generates the feature code necessary for portrayal
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "RADIOT01";
         }

@@ -1,17 +1,22 @@
 ﻿using S1XViewer.Types.ComplexTypes;
 using S1XViewer.Types.Interfaces;
 using S1XViewer.Types.Links;
+using System.Security.RightsManagement;
 using System.Xml;
 
 namespace S1XViewer.Types.Features
 {
     public class TextPlacement : GeoFeatureBase, ITextPlacement, IS122Feature, IS123Feature, IS127Feature
     {
+        public string TextOffsetBearing { get; set; } = string.Empty;
+        public string TextOffsetDistance { get; set; } = string.Empty;
+        public string TextRotation { get; set; } = string.Empty;
+        public string TextType { get; set; } = string.Empty;
+
+        // no longer used in v2
         public string FlipBearing { get; set; } = string.Empty;
-        public string ScaleMinimum { get; set; } = string.Empty;
         public string TextJustification { get; set; } = string.Empty;
         public string Text { get; set; } = string.Empty;
-        public string TextType { get; set; } = string.Empty;
 
         /// <summary>
         /// 
@@ -38,6 +43,9 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<TextContent>()
                     : Array.ConvertAll(TextContent, t => t.DeepClone() as ITextContent),
                 Geometry = Geometry,
+                TextOffsetBearing = TextOffsetBearing,
+                TextOffsetDistance = TextOffsetDistance,
+                TextRotation = TextRotation,
                 FlipBearing = FlipBearing,
                 ScaleMinimum = ScaleMinimum,
                 TextJustification = TextJustification,
@@ -64,6 +72,24 @@ namespace S1XViewer.Types.Features
                 return this;
 
             base.FromXml(node, mgr, nameSpacePrefix);
+
+            var textOffsetBearingNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}textOffsetBearing", mgr);
+            if (textOffsetBearingNode != null && textOffsetBearingNode.HasChildNodes)
+            {
+                TextOffsetBearing = textOffsetBearingNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            var textOffsetDistanceNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}textOffsetDistance", mgr);
+            if (textOffsetDistanceNode != null && textOffsetDistanceNode.HasChildNodes)
+            {
+                TextOffsetDistance = textOffsetDistanceNode.FirstChild?.InnerText ?? string.Empty;
+            }
+
+            var textRotationNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}textRotation", mgr);
+            if (textRotationNode != null && textRotationNode.HasChildNodes)
+            {
+                TextRotation = textRotationNode.FirstChild?.InnerText ?? string.Empty;
+            }
 
             var flipBearingNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}flipBearing", mgr);
             if (flipBearingNode != null && flipBearingNode.HasChildNodes)
@@ -102,7 +128,7 @@ namespace S1XViewer.Types.Features
         ///     Generates the feature code necessary for portrayal
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "";
         }

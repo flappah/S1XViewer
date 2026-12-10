@@ -50,7 +50,7 @@ namespace S1XViewer.Types.Features
             if (node.HasChildNodes)
             {
                 if (node.Attributes?.Count > 0 &&
-                    node.Attributes.Contains("gml:id") == true)
+                    node.Attributes.Contains("gml:id"))
                 {
                     Id = node.Attributes["gml:id"]?.InnerText ?? string.Empty;
                 }
@@ -61,6 +61,20 @@ namespace S1XViewer.Types.Features
             {
                 FeatureObjectIdentifier = new FeatureObjectIdentifier();
                 FeatureObjectIdentifier.FromXml(featureObjectIdentifierNode, mgr, nameSpacePrefix);
+            }
+
+            var interoperabilityIdentifierNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
+            if (interoperabilityIdentifierNodes != null && interoperabilityIdentifierNodes.Count > 0)
+            {
+                var identifiers = new List<string>();
+                foreach (XmlNode interoperabilityIdentifierNode in interoperabilityIdentifierNodes)
+                {
+                    if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
+                    {
+                        identifiers.Add(interoperabilityIdentifierNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+                InteroperabilityIdentifier = identifiers.ToArray();
             }
 
             var categoryOfTemporalVariation = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfTemporalVariation", mgr);

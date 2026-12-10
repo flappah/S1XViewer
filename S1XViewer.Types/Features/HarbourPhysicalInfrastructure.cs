@@ -36,27 +36,32 @@ namespace S1XViewer.Types.Features
         ///     Renders an ARCGIS feature
         /// </summary>
         /// <param name="featureRendererManager"></param>
+        /// <param name="horizontalCRS"></param>
+        /// <param name="s100Type"></param>
         /// <returns></returns>
-        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS)
+        /// <exception cref="ArgumentNullException"></exception>
+        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS, S1xxTypes s100Type = S1xxTypes.Null)
         {
             if (featureRendererManager is null)
             {
                 throw new ArgumentNullException(nameof(featureRendererManager));
             }
 
-            Field idField = new Field(FieldType.Text, "FeatureId", "Id", 50);
-            Field nameField = new Field(FieldType.Text, "FeatureName", "Name", 255);
+            Field idField = new(FieldType.Text, "FeatureId", "Id", 50);
+            Field nameField = new(FieldType.Text, "FeatureName", "Name", 255);
 
-            if (Geometry is MapPoint mapPoint && File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")))
+            if (Geometry is MapPoint mapPoint && File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName(s100Type.ToString())}.png")))
             {
                 if (mapPoint != null)
                 {
-                    var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")}");
+                    var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName(s100Type.ToString())}.png")}");
                     var symbol = new PictureMarkerSymbol(symbolUri) { Width = 13, Height = 13 };
 
-                    var graphic = new Esri.ArcGISRuntime.UI.Graphic();
-                    graphic.Geometry = mapPoint;
-                    graphic.Symbol = symbol;
+                    var graphic = new Esri.ArcGISRuntime.UI.Graphic
+                    {
+                        Geometry = mapPoint,
+                        Symbol = symbol
+                    };
 
                     FeatureCollectionTable? featureTable = featureRendererManager.Get("VectorFeatures");
                     if (featureTable != null)
@@ -71,7 +76,7 @@ namespace S1XViewer.Types.Features
                 }
             }
 
-            return base.Render(featureRendererManager, horizontalCRS);
+            return base.Render(featureRendererManager, horizontalCRS, s100Type);
         }
     }
 }

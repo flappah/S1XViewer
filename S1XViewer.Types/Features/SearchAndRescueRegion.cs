@@ -89,7 +89,7 @@ namespace S1XViewer.Types.Features
             return this;
         }
 
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "";
         }

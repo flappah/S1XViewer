@@ -38,7 +38,7 @@ namespace S1XViewer.Types
         /// </summary>
         /// <returns></returns>
 
-        public abstract string GetSymbolName();
+        public abstract string GetSymbolName(string nameSpacePrefix = "");
 
         /// <summary>
         ///
@@ -222,7 +222,7 @@ namespace S1XViewer.Types
         /// <param name="distance"></param>
         /// <param name="bearing"></param>
         /// <returns></returns>
-        protected (double Lat, double Lon) Destination((double Lat, double Lon) startPoint, double distance, double bearing)
+        protected static (double Lat, double Lon) Destination((double Lat, double Lon) startPoint, double distance, double bearing)
         {
             var radius = 6378001;
             double lat1 = startPoint.Lat * (Math.PI / 180);
@@ -237,22 +237,25 @@ namespace S1XViewer.Types
         ///     Renders an ARCGIS feature
         /// </summary>
         /// <param name="featureRendererManager"></param>
+        /// <param name="horizontalCRS"></param>
+        /// <param name="s100Type"></param>
         /// <returns></returns>
-        public virtual (string type, Esri.ArcGISRuntime.Data.Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS)
+        /// <exception cref="ArgumentNullException"></exception>
+        public virtual (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS, S1xxTypes s100Type = S1xxTypes.Null)
         {
             if (featureRendererManager is null)
             {
                 throw new ArgumentNullException(nameof(featureRendererManager));
             }
 
-            Field idField = new Field(Esri.ArcGISRuntime.Data.FieldType.Text, "FeatureId", "Id", 50);
-            Field nameField = new Field(Esri.ArcGISRuntime.Data.FieldType.Text, "FeatureName", "Name", 255);
+            Field idField = new(FieldType.Text, "FeatureId", "Id", 50);
+            Field nameField = new(FieldType.Text, "FeatureName", "Name", 255);
 
             if (Geometry is MapPoint mapPoint)
             {
-                if (File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")))
+                if (File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName(s100Type.ToString())}.png")))
                 { 
-                    var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")}");
+                    var symbolUri = new Uri($"file:/{Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName(s100Type.ToString())}.png")}");
                     var symbol = new PictureMarkerSymbol(symbolUri) { Width = 13, Height = 13 };
 
                     var graphic = new Esri.ArcGISRuntime.UI.Graphic
@@ -309,9 +312,9 @@ namespace S1XViewer.Types
                     polyFeature.SetAttributeValue(nameField, FeatureName.Length == 0 ? "" : FeatureName?[0]?.Name);
                     polyFeature.Geometry = Geometry;
 
-                    var featureCode = GetSymbolName();
+                    var featureCode = GetSymbolName(s100Type.ToString());
                     if (!String.IsNullOrEmpty(featureCode) &&
-                        File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{GetSymbolName()}.png")) &&
+                        File.Exists(Path.Combine(AppContext.BaseDirectory, @$"images\{featureCode}.png")) &&
                         Geometry is Polygon polygon)
                     {
                         var centerPointGeometry = GeometryEngine.LabelPoint(polygon);

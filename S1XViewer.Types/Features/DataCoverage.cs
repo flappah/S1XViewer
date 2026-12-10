@@ -10,6 +10,7 @@ namespace S1XViewer.Types.Features
     {
         public string MaximumDisplayScale { get; set; } = string.Empty;
         public string MinimumDisplayScale { get; set; } = string.Empty;
+        public string OptimumDisplayScale { get; set; } = string.Empty;
 
         /// <summary>
         /// 
@@ -19,11 +20,15 @@ namespace S1XViewer.Types.Features
         {
             return new DataCoverage()
             {
+                InteroperabilityIdentifier = InteroperabilityIdentifier == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 FeatureObjectIdentifier = FeatureObjectIdentifier == null 
                     ? new FeatureObjectIdentifier()
                     : FeatureObjectIdentifier,
                 MaximumDisplayScale = MaximumDisplayScale,
                 MinimumDisplayScale = MinimumDisplayScale,
+                OptimumDisplayScale = OptimumDisplayScale,
                 Geometry = Geometry,
                 Id = Id,
                 Links = Links == null
@@ -68,6 +73,20 @@ namespace S1XViewer.Types.Features
                 FeatureObjectIdentifier.FromXml(foidNode, mgr, nameSpacePrefix);
             }
 
+            var interoperabilityIdentifierNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}interoperabilityIdentifier", mgr);
+            if (interoperabilityIdentifierNodes != null && interoperabilityIdentifierNodes.Count > 0)
+            {
+                var identifiers = new List<string>();
+                foreach (XmlNode interoperabilityIdentifierNode in interoperabilityIdentifierNodes)
+                {
+                    if (interoperabilityIdentifierNode != null && interoperabilityIdentifierNode.HasChildNodes)
+                    {
+                        identifiers.Add(interoperabilityIdentifierNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+                InteroperabilityIdentifier = identifiers.ToArray();
+            }
+
             var maximumDisplayScaleNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}maximumDisplayScale", mgr);
             if (maximumDisplayScaleNode != null)
             {
@@ -78,6 +97,12 @@ namespace S1XViewer.Types.Features
             if (minimumDisplayScaleNode != null)
             {
                 MinimumDisplayScale = minimumDisplayScaleNode.InnerText;
+            }
+
+            var optimumDisplayScaleNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}optimumDisplayScale", mgr);
+            if (optimumDisplayScaleNode != null)
+            {
+                OptimumDisplayScale = optimumDisplayScaleNode.InnerText;
             }
 
             var linkNodes = node.SelectNodes("*[boolean(@xlink:href)]", mgr);

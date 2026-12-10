@@ -115,7 +115,7 @@ namespace S1XViewer.Types.Features
         /// 
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "MORFAC03";
         }

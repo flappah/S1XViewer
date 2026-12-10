@@ -16,16 +16,19 @@ namespace S1XViewer.Types.Features
         public string Status { get; set; } = string.Empty; 
         public string[] TechniqueOfVerticalMeasurement { get; set; } = Array.Empty<string>();
         public IVerticalUncertainty? VerticalUncertainty { get; set; } = new VerticalUncertainty();
-        
+
         /// <summary>
-        ///     Renders the feature for use in ArcGIS Runtime
+        ///     Renders an ARCGIS feature
         /// </summary>
-        /// <param name="featureTable"></param>
+        /// <param name="featureRendererManager"></param>
+        /// <param name="horizontalCRS"></param>
+        /// <param name="s100Type"></param>
         /// <returns></returns>
-        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS)
+        /// <exception cref="ArgumentNullException"></exception>
+        public override (string type, Feature? feature, Esri.ArcGISRuntime.UI.Graphic? graphic) Render(IFeatureRendererManager featureRendererManager, SpatialReference? horizontalCRS, S1xxTypes s100Type = S1xxTypes.Null)
         {
-            Field idField = new Field(FieldType.Text, "FeatureId", "Id", 50);
-            Field nameField = new Field(FieldType.Text, "FeatureName", "Name", 255);
+            Field idField = new(FieldType.Text, "FeatureId", "Id", 50);
+            Field nameField = new(FieldType.Text, "FeatureName", "Name", 255);
 
             if (Geometry is Polygon polygon)
             {
@@ -54,14 +57,14 @@ namespace S1XViewer.Types.Features
                 {
                     Feature polyFeature = featureCollectionTable.CreateFeature();
                     polyFeature.SetAttributeValue(idField, Id);
-                    polyFeature.SetAttributeValue(nameField, FeatureName?.First()?.Name);
+                    polyFeature.SetAttributeValue(nameField, FeatureName?[0]?.Name);
                     polyFeature.Geometry = Geometry;
 
                     return (key, polyFeature, null);
                 }
             }
 
-            return base.Render(featureRendererManager, horizontalCRS);
+            return base.Render(featureRendererManager, horizontalCRS, s100Type);
         }
 
         /// <summary>
@@ -202,7 +205,7 @@ namespace S1XViewer.Types.Features
         /// </summary>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
             return "";
         }

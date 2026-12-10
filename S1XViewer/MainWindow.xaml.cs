@@ -45,6 +45,7 @@ namespace S1XViewer
         private bool _uiInitializing = true;
         private FeatureToolWindow? _featureToolWindow = null;
         private string _providedAtStartUpFileName = String.Empty;
+        private readonly object _lockOnThis = new();
 
         /// <summary>
         ///     Basic initialization
@@ -148,7 +149,7 @@ namespace S1XViewer
                     BasemapStyle basemapStyle;
                     if (string.IsNullOrEmpty(basemap))
                     {
-                        basemapStyle = BasemapStyle.ArcGISTopographic;
+                        basemapStyle = BasemapStyle.ArcGISOceans;
                     }
                     else
                     {
@@ -175,7 +176,7 @@ namespace S1XViewer
             var client = new GitHubClient(new ProductHeaderValue("S1XViewer"));
             IReadOnlyList<Release> releases = await client.Repository.Release.GetAll("flappah", "S1XViewer");
 
-            if (releases.Count() > 0)
+            if (releases.Count > 0)
             {
                 try
                 {
@@ -190,9 +191,9 @@ namespace S1XViewer
                         MessageBox.Show($"A newer version of the viewer is available on {releases[0].HtmlUrl}", "Newer Version Available", MessageBoxButton.OK);
                     }
                 }
-                catch(Exception ex)
+                catch(Exception)
                 {
-
+                    // ignore errors
                 }
             }
         }
@@ -292,7 +293,7 @@ namespace S1XViewer
             var selectedFilename = ((RibbonMenuItem)sender).Tag.ToString() ?? string.Empty;
             comboboxColorSchemes.IsEnabled = false;
 
-            if (string.IsNullOrEmpty(selectedFilename) == false)
+            if (!string.IsNullOrEmpty(selectedFilename))
             {
                 _resetViewpoint = true;
 
@@ -318,7 +319,7 @@ namespace S1XViewer
                         productStandard = selectedFilename.Substring(0, 3);
                     }
 
-                    if (productStandard.IsNumeric() == false)
+                    if (!productStandard.IsNumeric())
                     {
                         // if no standard could be determined, ask the user
                         var selectStandardForm = new SelectStandardWindow();
@@ -354,14 +355,11 @@ namespace S1XViewer
                 return;
             }
 
-            if (_uiInitializing == false)
+            if (!_uiInitializing && e.Source is RibbonGalleryItem selectedItem)
             {
-                if (e.Source is RibbonGalleryItem selectedItem)
-                {
-                    var optionsStorage = _container.Resolve<IOptionsStorage>();
-                    var colorSchemeSelection = String.IsNullOrEmpty(selectedItem.Content?.ToString()) ? "default.xml" : selectedItem.Content?.ToString();
-                    optionsStorage.Store("ColorSchemeSelection", colorSchemeSelection);
-                }
+                var optionsStorage = _container.Resolve<IOptionsStorage>();
+                var colorSchemeSelection = String.IsNullOrEmpty(selectedItem.Content?.ToString()) ? "default.xml" : selectedItem.Content?.ToString();
+                optionsStorage.Store("ColorSchemeSelection", colorSchemeSelection);
             }
         }
 
@@ -435,8 +433,10 @@ namespace S1XViewer
                         if (!productStandard.IsNumeric())
                         {
                             // if no standard could be determined, ask the user
-                            var selectStandardForm = new SelectStandardWindow();
-                            selectStandardForm.Owner = System.Windows.Application.Current.MainWindow;
+                            var selectStandardForm = new SelectStandardWindow
+                            {
+                                Owner = System.Windows.Application.Current.MainWindow
+                            };
                             selectStandardForm.ShowDialog();
                             productStandard = selectStandardForm.SelectedStandard;
                         }
@@ -634,7 +634,7 @@ namespace S1XViewer
             var optionsStorage = _container.Resolve<IOptionsStorage>();
             string baseMap = optionsStorage.Retrieve("comboBoxBasemap");
             BasemapStyle baseMapStyle;
-            if (string.IsNullOrEmpty(baseMap) == true)
+            if (string.IsNullOrEmpty(baseMap))
             {
                 baseMapStyle = BasemapStyle.ArcGISTopographic;
             }
@@ -724,7 +724,7 @@ namespace S1XViewer
                                             {
                                                 layer.SelectFeature(feature);
                                             }
-                                            else if ((feature.Geometry is MapPoint) == false && layer.Name.Equals("PointFeatures") == false)
+                                            else if (!(feature.Geometry is MapPoint) && !layer.Name.Equals("PointFeatures"))
                                             {
                                                 layer.SelectFeature(feature);
                                             }
@@ -774,7 +774,7 @@ namespace S1XViewer
                     string selectedFileName = textboxTimeValueTagValues[0];
                     string productStandard = textboxTimeValueTagValues[1];
                     string optionalVersion = textboxTimeValueTagValues[3] ?? "";
-                    if (DateTime.TryParse(textboxTimeValueTagValues[2], out DateTime selectedDateTime) == true)
+                    if (DateTime.TryParse(textboxTimeValueTagValues[2], out DateTime selectedDateTime))
                     {
                         DateTime proposedDateTime = selectedDateTime.AddHours(-1);
                         _resetViewpoint = false;
@@ -832,7 +832,7 @@ namespace S1XViewer
                     string selectedFileName = textboxTimeValueTagValues[0];
                     string productStandard = textboxTimeValueTagValues[1];
                     string optionalVersion = textboxTimeValueTagValues[3] ?? "";
-                    if (DateTime.TryParse(textboxTimeValueTagValues[2], out DateTime selectedDateTime) == true)
+                    if (DateTime.TryParse(textboxTimeValueTagValues[2], out DateTime selectedDateTime))
                     {
                         DateTime proposedDateTime = selectedDateTime.AddHours(1);
                         _resetViewpoint = false;
@@ -887,7 +887,10 @@ namespace S1XViewer
                 colorSchemesForm.comboBoxColorSchemes.ItemsSource = colorSchemeNames.ToList();
                 colorSchemesForm.ShowDialog();
             }
-            catch (Exception) { }
+            catch (Exception) 
+            {
+                // ignore failures
+            }
         }
 
         /// <summary>
@@ -959,7 +962,7 @@ namespace S1XViewer
                 return;
             }
 
-            if (myMapView != null && myMapView.Map != null && myMapView.Map.OperationalLayers != null && myMapView.Map.OperationalLayers.Count() > 0)
+            if (myMapView != null && myMapView.Map != null && myMapView.Map.OperationalLayers != null && myMapView.Map.OperationalLayers.Count > 0)
             {
                 List<Envelope> datasetExtents = new List<Envelope>();
                 foreach (var layer in myMapView.Map.OperationalLayers)
@@ -1048,33 +1051,31 @@ namespace S1XViewer
                                 {
                                     layer.SelectFeature(idFeature);
                                 }
-                                else if ((idFeature.Geometry is MapPoint) == false && layer.Name.Equals("PointFeatures") == false)
+                                else if (!(idFeature.Geometry is MapPoint) && !layer.Name.Equals("PointFeatures"))
                                 {
                                     layer.SelectFeature(idFeature);
                                 }
                             }
 
-                            if (idFeature != null && idFeature.Attributes.ContainsKey("FeatureId"))
+                            if (idFeature != null && idFeature.Attributes.ContainsKey("FeatureId") && 
+                                !String.IsNullOrEmpty(idFeature.Attributes["FeatureId"]?.ToString()))
                             {
-                                if (String.IsNullOrEmpty(idFeature.Attributes["FeatureId"]?.ToString()) == false)
+                                IFeature feature = FindFeature(idFeature.Attributes["FeatureId"].ToString());
+                                if (feature != null)
                                 {
-                                    IFeature feature = FindFeature(idFeature.Attributes["FeatureId"].ToString());
-                                    if (feature != null)
+                                    DataTable featureAttributesDataTable = feature.GetData();
+                                    string key = (feature is IGeoFeature geoFeature ?
+                                        $"{geoFeature.GetType().ToString().LastPart(".")} ({geoFeature.FeatureName.First()?.Name})" :
+                                        feature.Id.ToString()) ?? $"No named feature with Id '{feature.Id}'";
+
+                                    if (results.ContainsKey(key))
                                     {
-                                        DataTable featureAttributesDataTable = feature.GetData();
-                                        string key = (feature is IGeoFeature geoFeature ?
-                                            $"{geoFeature.GetType().ToString().LastPart(".")} ({geoFeature.FeatureName.First()?.Name})" :
-                                            feature.Id.ToString()) ?? $"No named feature with Id '{feature.Id}'";
-
-                                        if (results.ContainsKey(key))
-                                        {
-                                            int i = 0;
-                                            while (results.ContainsKey($"{key} ({++i})")) ;
-                                            key = $"{key} ({i})";
-                                        }
-
-                                        results.Add(key, featureAttributesDataTable);
+                                        int i = 0;
+                                        while (results.ContainsKey($"{key} ({++i})")) ;
+                                        key = $"{key} ({i})";
                                     }
+
+                                    results.Add(key, featureAttributesDataTable);
                                 }
                             }
 
@@ -1099,7 +1100,7 @@ namespace S1XViewer
                     // remove all non-meta features
                     foreach (TreeViewItem item in treeViewFeatures.Items)
                     {
-                        if (item.Tag.Equals("meta") == false)
+                        if (!item.Tag.Equals("meta"))
                         {
                             tvItemList.Remove(item);
                         }
@@ -1303,7 +1304,7 @@ namespace S1XViewer
             List<Layer>? nonEncLayers =
                 myMapView?.Map?.OperationalLayers.ToList().FindAll(tp => !tp.GetType().ToString().Contains("EncLayer"));
 
-            if (reinitGeoLayers == true)
+            if (reinitGeoLayers)
             {
                 myMapView?.Map?.OperationalLayers.Clear();
                 myMapView?.GraphicsOverlays?.Clear();
@@ -1495,20 +1496,16 @@ namespace S1XViewer
                                 CreateFeatureCollection((IS1xxDataPackage)o);
                             }
 
-                            if (string.IsNullOrEmpty(buttonBackward.Tag.ToString()) == false)
+                            if (!string.IsNullOrEmpty(buttonBackward.Tag.ToString()) && 
+                                DateTime.TryParse(buttonBackward.Tag.ToString(), out DateTime beginTime))
                             {
-                                if (DateTime.TryParse(buttonBackward.Tag.ToString(), out DateTime beginTime))
-                                {
-                                    buttonBackward.IsEnabled = selectedDateTime >= beginTime;
-                                }
+                                buttonBackward.IsEnabled = selectedDateTime >= beginTime;
                             }
 
-                            if (string.IsNullOrEmpty(buttonForward.Tag.ToString()) == false)
+                            if (!string.IsNullOrEmpty(buttonForward.Tag.ToString()) && 
+                                DateTime.TryParse(buttonForward.Tag.ToString(), out DateTime endTime))
                             {
-                                if (DateTime.TryParse(buttonForward.Tag.ToString(), out DateTime endTime))
-                                {
-                                    buttonForward.IsEnabled = selectedDateTime < endTime;
-                                }
+                                buttonForward.IsEnabled = selectedDateTime < endTime;
                             }
                         }), dataPackage);
 
@@ -1528,20 +1525,16 @@ namespace S1XViewer
                                 CreateRasterCollection((IS1xxDataPackage)o);
                             }
 
-                            if (string.IsNullOrEmpty(buttonBackward.Tag.ToString()) == false)
+                            if (!string.IsNullOrEmpty(buttonBackward.Tag.ToString()) && 
+                                DateTime.TryParse(buttonBackward.Tag.ToString(), out DateTime beginTime))
                             {
-                                if (DateTime.TryParse(buttonBackward.Tag.ToString(), out DateTime beginTime))
-                                {
-                                    buttonBackward.IsEnabled = selectedDateTime >= beginTime;
-                                }
+                                buttonBackward.IsEnabled = selectedDateTime >= beginTime;
                             }
 
-                            if (string.IsNullOrEmpty(buttonForward.Tag.ToString()) == false)
+                            if (!string.IsNullOrEmpty(buttonForward.Tag.ToString()) && 
+                                DateTime.TryParse(buttonForward.Tag.ToString(), out DateTime endTime))
                             {
-                                if (DateTime.TryParse(buttonForward.Tag.ToString(), out DateTime endTime))
-                                {
-                                    buttonForward.IsEnabled = selectedDateTime < endTime;
-                                }
+                                buttonForward.IsEnabled = selectedDateTime < endTime;
                             }
                         }), dataPackage);
                     }
@@ -2034,10 +2027,10 @@ namespace S1XViewer
 
             //Parallel.ForEach(dataPackage.GeoFeatures, feature =>
             foreach (var feature in dataPackage.GeoFeatures)
-            {
+            {                
                 if (feature is IGeoFeature geoFeature && geoFeature.Geometry != null)
                 {
-                    (string type, Feature? feature, Graphic? graphic) renderedFeature = geoFeature.Render(featureRendererManager, horizontalCRS);
+                    (string type, Feature? feature, Graphic? graphic) renderedFeature = geoFeature.Render(featureRendererManager, horizontalCRS, dataPackage.Type);
 
                     if (renderedFeature.feature != null)
                     {
@@ -2248,9 +2241,9 @@ namespace S1XViewer
                 System.Windows.Point tapScreenPoint = e.Position;
 
                 // Specify identify properties.
-                double pixelTolerance = 1.0;
+                double pixelTolerance = 4.0;
                 bool returnPopupsOnly = false;
-                int maxResults = 5;
+                int maxResults = 25;
 
                 // Identify a  group layer using MapView, passing in the layer, the tap point, tolerance, types to return, and max results.
 
@@ -2270,8 +2263,7 @@ namespace S1XViewer
                                 // clear featureselection in all layers
                                 featureCollectionLayer?.Layers.ToList().ForEach(l => l.ClearSelection());
 
-                                // Iterate each geoelement in the child layer result set.
-                                foreach (GeoElement idElement in subLayerResult.GeoElements)
+                                Parallel.ForEach(subLayerResult.GeoElements, idElement =>
                                 {
                                     // cast the result GeoElement to Feature
                                     Feature idFeature = idElement as Feature;
@@ -2283,30 +2275,35 @@ namespace S1XViewer
                                         layer.SelectFeature(idFeature);
                                     }
 
-                                    if (idElement != null && idElement.Attributes.ContainsKey("FeatureId"))
+                                    if (idElement != null &&
+                                        idElement.Attributes.ContainsKey("FeatureId") &&
+                                        !String.IsNullOrEmpty(idElement.Attributes["FeatureId"]?.ToString()))
                                     {
-                                        if (String.IsNullOrEmpty(idElement.Attributes["FeatureId"]?.ToString()) == false)
+                                        IFeature feature = FindFeature(idElement.Attributes["FeatureId"].ToString());
+                                        if (feature != null)
                                         {
-                                            IFeature feature = FindFeature(idElement.Attributes["FeatureId"].ToString());
-                                            if (feature != null)
+                                            DataTable featureAttributesDataTable = feature.GetData();
+                                            string key = (feature is IGeoFeature geoFeature ?
+                                                $"{geoFeature.GetType().ToString().LastPart(".")} ({geoFeature.FeatureName[0]?.Name})" :
+                                                feature.Id.ToString()) ?? $"No named feature with Id '{feature.Id}'";
+
+                                            if (results.ContainsKey(key))
                                             {
-                                                DataTable featureAttributesDataTable = feature.GetData();
-                                                string key = (feature is IGeoFeature geoFeature ?
-                                                    $"{geoFeature.GetType().ToString().LastPart(".")} ({geoFeature.FeatureName.First()?.Name})" :
-                                                    feature.Id.ToString()) ?? $"No named feature with Id '{feature.Id}'";
+                                                int i = 0;
+                                                while (results.ContainsKey($"{key} ({++i})")) ;
+                                                key = $"{key} ({i})";
+                                            }
 
-                                                if (results.ContainsKey(key))
+                                            lock (_lockOnThis)
+                                            {
+                                                if (!results.ContainsKey(key))
                                                 {
-                                                    int i = 0;
-                                                    while (results.ContainsKey($"{key} ({++i})")) ;
-                                                    key = $"{key} ({i})";
+                                                    results.Add(key, featureAttributesDataTable);
                                                 }
-
-                                                results.Add(key, featureAttributesDataTable);
                                             }
                                         }
                                     }
-                                }
+                                });
                             }
                         }
                     }

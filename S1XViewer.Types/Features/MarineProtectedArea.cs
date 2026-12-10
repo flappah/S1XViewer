@@ -7,12 +7,12 @@ namespace S1XViewer.Types.Features
 {
     public class MarineProtectedArea : GeoFeatureBase, IMarineProtectedArea, IS122Feature
     {
-        // data
-        public string CategoryOfMarineProtectedArea { get; set; } = string.Empty;
+        public string[] CategoryOfMarineProtectedArea { get; set; } = Array.Empty<string>();
         public string[] CategoryOfRestrictedArea { get; set; } = Array.Empty<string>();
         public string Jurisdiction { get; set; } = string.Empty;
         public string[] Restriction { get; set; } = Array.Empty<string>();
         public string[] Status { get; set; } = Array.Empty<string>();
+        public IDesignation[] Designation { get; set; } = Array.Empty<IDesignation>();
 
         /// <summary>
         /// 
@@ -54,7 +54,9 @@ namespace S1XViewer.Types.Features
                     ? Array.Empty<string>()
                     : Array.ConvertAll(InteroperabilityIdentifier, f => f),
                 Geometry = Geometry,
-                CategoryOfMarineProtectedArea = CategoryOfMarineProtectedArea ?? "",
+                CategoryOfMarineProtectedArea = CategoryOfMarineProtectedArea == null
+                    ? Array.Empty<string>()
+                    : Array.ConvertAll(CategoryOfMarineProtectedArea, s => s),
                 CategoryOfRestrictedArea = CategoryOfRestrictedArea == null
                     ? Array.Empty<string>()
                     : Array.ConvertAll(CategoryOfRestrictedArea, s => s),
@@ -86,10 +88,20 @@ namespace S1XViewer.Types.Features
 
             base.FromXml(node, mgr, nameSpacePrefix);
 
-            var categoryOfMarineProtectedAreaNode = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfMarineProtectedArea", mgr);
-            if (categoryOfMarineProtectedAreaNode != null && categoryOfMarineProtectedAreaNode.HasChildNodes)
+            var categoryOfMarineProtectedAreaNodes = node.SelectSingleNode($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfMarineProtectedArea", mgr);
+            if (categoryOfMarineProtectedAreaNodes != null && categoryOfMarineProtectedAreaNodes.HasChildNodes)
             {
-                CategoryOfMarineProtectedArea = categoryOfMarineProtectedAreaNode.FirstChild?.InnerText ?? string.Empty;
+                var categories = new List<string>();
+                foreach (XmlNode categoryOfMarineProtectedAreaNode in categoryOfMarineProtectedAreaNodes.ChildNodes)
+                {
+                    if (categoryOfMarineProtectedAreaNode != null && categoryOfMarineProtectedAreaNode.HasChildNodes)
+                    {
+                        categories.Add(categoryOfMarineProtectedAreaNode.FirstChild?.InnerText ?? string.Empty);
+                    }
+                }
+
+                categories.Sort();
+                CategoryOfMarineProtectedArea = categories.ToArray();
             }
 
             var categoryOfRestrictedAreaNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}categoryOfRestrictedArea", mgr);
@@ -147,6 +159,21 @@ namespace S1XViewer.Types.Features
                 Status = statuses.ToArray();
             }
 
+            var designationNodes = node.SelectNodes($"{(String.IsNullOrEmpty(nameSpacePrefix) ? "" : $"{nameSpacePrefix}:")}designation", mgr);
+            if (designationNodes != null && designationNodes.Count > 0)
+            {
+                var designations = new List<IDesignation>();
+                foreach (XmlNode designationNode in designationNodes)
+                {
+                    if (designationNode != null && designationNode.HasChildNodes)
+                    {
+                        var designation = new Designation();
+                        designations.Add(designation.FromXml(designationNode, mgr, nameSpacePrefix) as IDesignation);
+                    }
+                }
+                Designation = designations.ToArray();
+            }
+
             return this;
         }
 
@@ -154,9 +181,9 @@ namespace S1XViewer.Types.Features
         ///     Generates the feature code necessary for portrayal
         /// </summary>
         /// <returns></returns>
-        public override string GetSymbolName()
+        public override string GetSymbolName(string nameSpacePrefix = "")
         {
-            return "";
+            return "MPAPOINT";
         }
     }
 }
